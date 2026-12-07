@@ -9,9 +9,9 @@ port is all in this folder.
 - Menu and all its features: _@rtros_ (justinabellera)
 - Xbox 360 port: ported by XeCLI
 
-Version 1.0.1 of the port. Version 1.0.0 was run on a console in a Private Match with Bot Warfare SE, and every menu
-option worked. The larger menu of 1.0.1 (see "Fixes") has not been seen on a console yet. Parts not tried on a console
-are listed under "Untested and known limits".
+Version 1.0.1 of the port. Every menu option was run on a console in a Private Match with Bot Warfare SE, and the
+menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too. Parts not tried on a
+console are listed under "Untested and known limits".
 
 ## What you need
 

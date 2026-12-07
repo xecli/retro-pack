@@ -1,84 +1,94 @@
-A Call of Duty Mod Menu developed by _@rtros_ for various titles based on the _GSC Language_.
-</br>
-</br>
-![alt text](https://pbs.twimg.com/media/GnNXX-LaQAAkV8V?format=jpg&name=large)
-</br>
-</br>**This mod contains Azza essentials across all compatible games**:
-</br>+ Auto-Spawn Bot Dummy
-</br>+ Console HUD (with Console Buttons)
-</br>+ Azza Mode (Real Match Bonus, XP Bar, Online XP, Classes, etc)
-</br>+ New and Improved Explosive Bullets Delay (Nearly Undetectable)
-</br>+ Quick Binds (UFO, Teleport Bots to Crosshairs, Load/Save Location)
-</br>+ Trickshot Binds (Bolt, Velocity, Nac-Mod, Damage Buffer etc)
-</br>+ Always Menu (Always Can-Swap, Always Instashoot, Always Fast Glide, Always Mala etc)
-</br>+ Account Menu (Set Prestige, Unlock All, Overkill Classes, etc)
-</br>+ Afterhit Menu
-</br>+ Clip Cutting Menu
-</br>+ Game Settings (Health, Damage, Killcam Settings, DVARs, Timescale, etc)
-</br>+ In-Game Class Editor (IW5, H2M, HMW)
-</br>
-</br>
-</br>**Quick Bind Controls:**
-</br>+ _Prone + Down_: Save Location
-</br>+ _Crouch + Down_: Load Location
-</br>+ _Crouch + Left_: Teleport Enemy Bots to Crosshairs
-</br>+ _Crouch + Melee_: Toggle No-Clip (use lethals/grenades to move forward)
-</br>
-</br>
-</br>**Compatibility:**
-</br>+ **MW2 Mod Version (IW4x)**: 1.0.2b (_Updated July 7, 2024_) (_Outdated_)
-</br>+ **MW3 Mod Version (PlutoIW5)**: 1.0.2b (_Updated July 7, 2024_) (_Outdated_)
-</br>+ **BO1 Mod Version (Steam/Rekt/PlutoT5)**: 0.9.0 (_Updated June 5, 2022_) (_Outdated_)
-</br>+ **BO2 Mod Version (PlutoT6)**: _Planned_
-</br>+ **MWR:H2M Mod Version (H2M-Mod)**: 1.0.3a (_Updated April 2, 2025_)
-</br>+ **MWR:HMW Mod Version (HMW-Mod)**: 1.0.3b (_Updated May 19, 2025_)
-</br>+ **Ghosts Mod Version (IW6x)**: _WIP (Unreleased)_
-</br>+ **COD4 Mod Version (CoD4X)**: _WIP (Unreleased)_
-</br>+ **WAW Mod Version (PlutoT4)**: _WIP (Unreleased)_
-</br>+ **IW Mod Version (IW7-Mod)**: _WIP (Unreleased)_
-</br>
-</br>
-</br>**Installation:**
-</br>+ _**Modern Warfare 2**_:
-</br>- Copy the "MW2" folder to your IW4x "mods" folder, if you don't have a folder called "mods" create one.
-</br>
-</br>+ _**Modern Warfare 3**_:
-</br>- Copy the contents of the "MW3" folder to %localappdata%\plutonium\storage\iw5\. Overwrite any existing files if prompted.
-</br>
-</br>+ _**Black Ops**_:
-</br>- Copy the "mp_retropack" folder inside of the "BO1" folder to your Black Ops "mods" folder, if you don't have a folder called "mods" create one.
-</br>
-</br>+ _**Ghosts**_:
-</br>- Copy the contents of the "Ghosts" folder to the root of your IW6x installation folder. Overwrite any existing files if prompted.
-</br>
-</br>+ _**MWR:H2M**_:
-</br>- Copy the contents of the "MWR (H2M)" folder to H2M/h2m-mod/scripts/mp/. Overwrite any existing files if prompted.
-</br>
-</br>+ _**MWR:HMW**_:
-</br>- Copy the contents of the "MWR (HMW)" folder to HMW/hmw-mod/scripts/mp/. Overwrite any existing files if prompted.
-</br>
-</br>
-</br>**FAQ:**
-</br>+ **_Can you update/fix/add _____?_**
-</br>- When I have time (which I rarely do now days!). This is just a passion project I do on the side.
-</br>
-</br>+ **_What's the point of this mod?_**
-</br>- To provide essential "Azza-lobby" needs for older-gen Call of Duty titles with a clean and user-friendly UI. The uniformity should familiarise the end-user on any game the mod is used.
-</br>
-</br>+ **_Why release this now?_**
-</br>- No point "gatekeeping" anything in 2024 + I get bored sometimes
-</br>
-</br>+ **_When will the mod for [game name] come out?_**
-</br>- See answer to the first question.
-</br>
-</br>
-</br>**Special Thanks:**
-</br> Xeirh (Menu Foundation/Basis), Simon (Various Functions), DoktorSAS (Auto-Plant, Auto-Defuse), Roach (Black Ops), bbaaabaru (HMW)
-</br>
-</br>
-</br>**Menu Preview:**
-</br>
-![alt text](https://pbs.twimg.com/media/GYEjrdIb0AMSMTu?format=jpg&name=large)
-![alt text](https://pbs.twimg.com/media/GqldWgGbcAEDiRS?format=jpg&name=large)
-![alt text](https://pbs.twimg.com/media/Gqlc9FSbcAAp2Ji?format=jpg&name=large)
-![alt text](https://pbs.twimg.com/media/Gq50PWHW4AEFrZ5?format=jpg&name=large)
+<p align="center">
+  <a href="#install"><img src="https://img.shields.io/badge/version-1.0.1-blue" alt="Version 1.0.1"></a>
+  <a href="#what-you-need"><img src="https://img.shields.io/badge/platform-Xbox%20360%20%7C%20MW3%20TU24-107C10" alt="Platform: Xbox 360, MW3 TU24"></a>
+  <a href="https://github.com/justinabellera/retro-pack"><img src="https://img.shields.io/badge/original-justinabellera%2Fretro--pack-555" alt="Original: justinabellera/retro-pack"></a>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/7fyndzCjkk"><img src="docs/images/button-discord.svg" width="250" height="40" alt="Join us on Discord"></a>
+  <a href="https://www.patreon.com/c/XeCLI"><img src="docs/images/button-patreon.svg" width="250" height="40" alt="Support us on Patreon"></a>
+  <a href="https://x.com/saveeditors"><img src="docs/images/button-x.svg" width="250" height="40" alt="Follow us on X: @saveeditors"></a>
+</p>
+
+<h1 align="center">Retro Pack for MW3 Xbox 360</h1>
+
+<p align="center">
+  The Retro Pack trickshot menu by @rtros, ported to Modern Warfare 3 on the Xbox 360 with CodXe IW5.
+</p>
+
+<p align="center">
+  <a href="MW3%20Xbox%20360/"><b>Download</b></a> ·
+  <a href="MW3%20Xbox%20360/README.md"><b>Full guide</b></a> ·
+  <a href="#get-help"><b>Get help</b></a> ·
+  <a href="#credits"><b>Credits</b></a>
+</p>
+
+<p align="center"><img src="docs/images/menu-console.jpg" width="888" alt="The Retro Pack menu open in a Private Match on Seatown, on an Xbox 360"></p>
+
+Retro Pack is a mod menu for trickshotting: explosive bullets, bolt movement and velocity binds, UFO, saved
+locations, bots you can place and freeze, afterhit weapons, killstreaks and lobby settings. @rtros wrote it for
+Plutonium on the PC. This fork adds a version that runs on a real Xbox 360, in its own folder,
+[`MW3 Xbox 360`](MW3%20Xbox%20360/). The author's folders are left exactly as they are.
+
+Every menu option was tried on a console in a Private Match with Bot Warfare SE.
+
+## What you need
+
+- An Xbox 360 that runs unsigned code, with Modern Warfare 3 at title update 24.
+- [CodXe IW5](https://github.com/xecli/codxe-iw5) v1.0.0 or later on that console.
+- Optional: [Bot Warfare SE](https://github.com/xecli/iw5-bot-warfare-xenon) for bots that move and fight. The menu
+  can also spawn its own bots.
+
+Use it in Private Match or System Link only, never in public Xbox Live matches.
+
+## Install
+
+1. Copy `MW3 Xbox 360/_codxe/games/iw5/mods/retropack` to `Hdd:\Games\Modern Warfare 3\_codxe\games\iw5\mods\` on
+   the console.
+2. Add `retropack` to `"base_mods"` in `_codxe\games\iw5\codxe.json`. With the Starter Pack fonts and Bot Warfare SE
+   the file reads:
+
+   ```
+   {"base_mods":["cxfonts","retropack"],"active_mod":"bot_warfare","menu_theme":"codxe"}
+   ```
+
+3. Start the game and host a Private Match. At each spawn the menu shows its name and how to open it.
+
+To remove it, take `retropack` out of `"base_mods"` and delete the folder.
+
+## Controls
+
+- Open the menu: hold LT and press d-pad up.
+- Move: RT or d-pad left goes down, LT or d-pad up goes up.
+- Choose: X. Back, or close on the first page: RS click.
+- While the menu is open your weapon is lowered, so LT and RT only move the menu, and Bot Warfare's menu stays shut.
+
+Quick binds, on at every spawn:
+
+- Save location: prone and d-pad up. Load location: crouch and d-pad up.
+- Teleport the enemy bots to where you aim: crouch and d-pad left.
+- UFO: crouch and RS click. RB flies fast, LB slow.
+
+The full list of pages, binds, changes from the PC version and known limits is in the
+[full guide](MW3%20Xbox%20360/README.md).
+
+## Get help
+
+- Ask in the [Discord](https://discord.gg/7fyndzCjkk). Include `_codxe\games\iw5\codxe.log` from the console.
+- Problems with the console port: open an issue on this fork. Problems with the PC versions belong to the
+  [original repository](https://github.com/justinabellera/retro-pack).
+
+## Credits
+
+- Retro Pack and every feature in its menu: @rtros ([justinabellera](https://github.com/justinabellera)). The
+  original README is kept as [README.upstream.md](README.upstream.md).
+- Xbox 360 port: XeCLI.
+- [CodXe IW5](https://github.com/xecli/codxe-iw5), a fork of [CoD Xe](https://github.com/michaeloliverx/codxe) by
+  Michael Oliver, which loads the mod on the console.
+- Scripts compiled with [gsc-tool](https://github.com/xensik/gsc-tool) by xensik.
+
+## Licence
+
+The original repository has no licence file. This fork keeps the author's work unchanged in its own folders and
+credits the author; the console port in `MW3 Xbox 360` is shared on the same terms. If you reuse it, credit @rtros
+for Retro Pack.
