@@ -64,25 +64,26 @@ changeTheme( color )
     self.theme = color;
 }
 
-// port: menu size on the console (CX-110). The PC sizes (rows at font scale 0.65, the status lines at 1.0) are
-// too small on a TV, and the console's fonts draw smaller than the PC's. Every font scale, size and position of the
-// menu goes through these helpers: positions are given in the PC layout and scaled by rpHudScale() around the
-// layout's middle (x 91, y -83: the menu box and the status box together), which is moved to the screen middle.
-// At 2.0 the rows are at font scale 1.3, as in Bot Warfare's menu, and the whole menu spans x -292 to 328 and
-// y -130 to 131, inside the title-safe area of a 720p screen. Change the number here to make it all larger or smaller.
+// port: menu size on the console (CX-110). The PC sizes (rows at font scale 0.65) are too small on a TV, and the
+// console's fonts draw smaller than the PC's. Every font scale, size and position of the menu goes through these
+// helpers: positions are given in PC layout units and multiplied by rpHudScale() around the middle of the menu box
+// and the status box together (x 77.5, y -83), which is put 20 right of and 12 below the middle of the screen.
+// At 1.5 the rows are at font scale 0.975, and the menu spans x -179 to 219 and y -110 to 86: below the objective
+// text at the top, right of the minimap and above the ammo counter, inside the title-safe area of a 720p screen.
+// Change the number in rpHudScale() to make it all larger or smaller.
 rpHudScale()
 {
-    return 2.0;
+    return 1.5;
 }
 
 rpX( x )
 {
-    return ( x - 91 ) * rpHudScale();
+    return ( x - 77.5 ) * rpHudScale() + 20;
 }
 
 rpY( y )
 {
-    return ( y + 83 ) * rpHudScale();
+    return ( y + 83 ) * rpHudScale() - 12;
 }
 
 rpZ( v )

@@ -185,7 +185,7 @@ buildhud()
     self.hud.background = createBarElem("CENTER", "CENTER", 0, -83, 110, 130, (0, 0, 0), .6, -1, "white"); // menu background
 	
 	//x, y, x size, y size
-    self.hud.backgroundBind = createBarElem("LEFT", "CENTER", 80, -55, 157, 75, (0, 0, 0), .40, 0, "white"); // bind status background
+    self.hud.backgroundBind = createBarElem("LEFT", "CENTER", 60, -113, 140, 70, (0, 0, 0), .40, 0, "white"); // bind status background
 }
 
 addNewOption(menu, index, name, function, argument, argument2, argument3)
@@ -678,7 +678,8 @@ menu()
 // port: the menu's buttons, reworked for the Xbox 360 controller and for the console's script rules.
 // - Open: hold LT (aim) and press d-pad up, as on the PC (aim + [{+actionslot 1}]).
 // - Previous row: d-pad up. Next row: d-pad left (the PC used [{+actionslot 2}], d-pad down, which Bot Warfare
-//   uses for its own menu). Choose: X (use). Back and close: RS click (melee).
+//   uses for its own menu). LT and RT also move up and down while the menu is open. Choose: X (use). Back and
+//   close: RS click (melee). While it is open the weapon is put away and Bot Warfare's menu is held shut.
 // - The game sends a button's notify while it runs that player's commands; on the console, drawing the menu
 //   from there can stop the menu or freeze the game. So the button threads only note the key, and one loop per
 //   player (wait 0.05) reads it and does all the drawing. X and RS click are read in that loop as before.
@@ -691,9 +692,15 @@ buttons()
 	self.rp_key = undefined;
 	self thread rpMenuKey("rp_menu_up", "+actionslot 1", "up");
 	self thread rpMenuKey("rp_menu_next", "+actionslot 3", "next");
+	// port: LT and RT also move the menu up and down while it is open, as in Bot Warfare's menu
+	self thread rpMenuKey("rp_menu_lt", "+speed_throw", "lt");
+	self thread rpMenuKey("rp_menu_rt", "+attack", "rt");
+	self thread rpHoldBotWarfareMenu();
+	self.rp_weapons_off = false;
 	for(;;)
 	{
 		wait 0.05;
+		self rpMenuState();
 		key = self.rp_key;
 		self.rp_key = undefined;
 		if(!self.menu.isOpen)
@@ -711,12 +718,12 @@ buttons()
 		}
 		else
 		{
-			if(isDefined(key) && key == "up")
+			if(isDefined(key) && (key == "up" || key == "lt"))
 			{
 				self.scroller--;
 				self updatescroll();
 			}
-			else if(isDefined(key) && key == "next")
+			else if(isDefined(key) && (key == "next" || key == "rt"))
 			{
 				self.scroller++;
 				self updatescroll();
@@ -743,6 +750,40 @@ buttons()
 				}
 			}
 		}
+	}
+}
+
+// port: while the menu is open the weapon is put away, so LT and RT move the menu and do not aim or fire, and
+// Bot Warfare is told the menu is open (bwm_blocked, see rpHoldBotWarfareMenu). Run from the menu loop, so it
+// follows every way the menu opens and closes (the Back button, death, the bolt save tool).
+rpMenuState()
+{
+	open = isDefined(self.menu) && self.menu.isOpen;
+	if(open == self.rp_weapons_off)
+		return;
+	self.rp_weapons_off = open;
+	self.bwm_blocked = open;
+	if(open)
+		self disableWeapons();
+	else
+		self enableWeapons();
+}
+
+// port: d-pad down opens Bot Warfare's menu. Bot Warfare SE has no setting another mod can use to keep it shut, so
+// while this menu is open the d-pad down note Bot Warfare's own button thread leaves (bwm_key) is taken away again
+// before Bot Warfare's menu loop reads it: at once, and at the end of the frame.
+rpHoldBotWarfareMenu()
+{
+	self endon("disconnect");
+	self rpBind("rp_menu_bwhold", "+actionslot 2");
+	for(;;)
+	{
+		self waittill("rp_menu_bwhold");
+		if(!isDefined(self.menu) || !self.menu.isOpen)
+			continue;
+		self.bwm_key = undefined;
+		waittillframeend;
+		self.bwm_key = undefined;
 	}
 }
 
@@ -794,33 +835,33 @@ openRetroMenu()
 		self.DoubleXPTextRetro = "^1Disabled";
 	}
 
-	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
+	self.velotext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(65), rpY(-138));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 
-	self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
+	self.boltmtext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.boltmtext setPoint("LEFT", "CENTER", rpX(65), rpY(-128));
 	self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 	self.boltmtext.archived = self.NotStealth;
 
-	self.ufotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.ufotext setPoint("LEFT", "CENTER", rpX(80), rpY(-65));
+	self.ufotext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.ufotext setPoint("LEFT", "CENTER", rpX(65), rpY(-118));
 	self.ufotext setText("UFO/Teleport Bind: " + self.UFOTextRetro + " ");
 	self.ufotext.archived = self.NotStealth;
 
-	self.ebtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.ebtext setPoint("LEFT", "CENTER", rpX(80), rpY(-55));
+	self.ebtext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.ebtext setPoint("LEFT", "CENTER", rpX(65), rpY(-108));
 	self.ebtext setText("Explosive Bullets: " + self.EBTextRetro + " ");
 	self.ebtext.archived = self.NotStealth;
 
-	self.autopronetext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.autopronetext setPoint("LEFT", "CENTER", rpX(80), rpY(-45));
+	self.autopronetext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.autopronetext setPoint("LEFT", "CENTER", rpX(65), rpY(-98));
 	self.autopronetext setText("Auto-Prone: " + self.AutoProneTextRetro + " ");
 	self.autopronetext.archived = self.NotStealth;
 
-	self.softlandtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
-	self.softlandtext setPoint("LEFT", "CENTER", rpX(80), rpY(-35));
+	self.softlandtext = createFontString("DEFAULT", rpZ(0.65)); // port: the size of the menu rows (rpHudScale)
+	self.softlandtext setPoint("LEFT", "CENTER", rpX(65), rpY(-88));
 	self.softlandtext setText("Softland: " + self.SoftLandTextRetro + " ");
 	self.softlandtext.archived = self.NotStealth;
 

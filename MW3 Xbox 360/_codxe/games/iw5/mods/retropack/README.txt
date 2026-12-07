@@ -15,7 +15,8 @@ Install
 
 Controls
 - Open the menu: hold LT and press d-pad up.
-- Up: d-pad up. Down: d-pad left. Choose: X. Back and close: RS click.
+- Up: d-pad up or LT. Down: d-pad left or RT. Choose: X. Back and close: RS click.
+  The weapon is put away while the menu is open.
 - Save location: prone + d-pad up. Load location: crouch + d-pad up.
 - Teleport enemy bots to your aim: crouch + d-pad left.
 - UFO: crouch + RS click to start and stop; RB flies fast, LB slow.

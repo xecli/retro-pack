@@ -56,12 +56,15 @@ At each spawn the menu prints "Retro Package 1.0.2" and "To open menu press" wit
 The menu:
 
 - Open: hold LT and press d-pad up (on the PC: aim and the first action slot, the same).
-- Previous row: d-pad up.
-- Next row: d-pad left. The PC used d-pad down; on the console d-pad down opens Bot Warfare's menu, so the menu
+- Previous row: d-pad up or LT.
+- Next row: d-pad left or RT. The PC used d-pad down; on the console d-pad down opens Bot Warfare's menu, so the menu
   moves down with d-pad left.
 - Choose: X.
 - Back one page, and close on the main page: RS click.
-- While Bot Warfare's menu is open, LT and d-pad up do not open this one.
+- While the menu is open your weapon is put away, so LT and RT move the menu and do not aim or fire. You can still
+  walk.
+- While Bot Warfare's menu is open, LT and d-pad up do not open this one. While this menu is open, d-pad down is
+  kept from opening Bot Warfare's menu (see "Fixes").
 
 Quick binds (on at every spawn; Trickshot Menu, "Toggle UFO/Teleport Binds" turns them off and on):
 
@@ -214,10 +217,18 @@ file from the TU24 script.
 
 - 1.0.1: the menu was very small on the TV. Cause: the PC sizes (rows at font scale 0.65, the status lines at 1.0,
   the boxes to match) were kept, and the console's fonts draw smaller than the PC's. Fix: every font scale, box size,
-  row step and position of the menu is multiplied by one number, `rpHudScale()` in `_retropack_utility.gsc` (2.0),
-  around the middle of the menu and status boxes, which is moved to the middle of the screen. The rows are now at
-  font scale 1.3, the size of Bot Warfare's menu text, and the whole menu stays inside the title-safe area. The two
-  lines printed at each spawn are the game's own message text and keep their size.
+  row step and position of the menu is multiplied by one number, `rpHudScale()` in `_retropack_utility.gsc` (1.5).
+  The status lines on the right are now the size of the menu rows, in a box whose top is level with the menu box,
+  and the whole menu sits a little below and right of the middle of the screen: clear of the objective text at the
+  top, the minimap and the ammo counter, inside the title-safe area. The two lines printed at each spawn are the
+  game's own message text and keep their size.
+- 1.0.1: with Bot Warfare loaded the menu could not be scrolled down: d-pad down opened Bot Warfare's menu. Cause:
+  the PC menu moved down with d-pad down, which Bot Warfare SE uses for its menu; the port's d-pad left was not
+  enough. Fix: LT and RT also move the menu up and down while it is open (as in Bot Warfare's menu), with the weapon
+  put away so they do not aim or fire. While the menu is open, the d-pad down note Bot Warfare's button thread leaves
+  is taken away before Bot Warfare reads it. Bot Warfare SE has no setting another mod can use to keep its menu
+  shut; the mod also sets `bwm_blocked` on the player while its menu is open, for a Bot Warfare version that checks
+  it.
 
 ## Untested and known limits
 
@@ -236,8 +247,8 @@ Every menu option of 1.0.0 worked on a console. Not yet checked there in detail:
 ## Memory
 
 The game keeps the scripts of every loaded zone in one 2 MB block of script memory, and each mod.ff takes it in
-64 KB steps. The six scripts of this mod take 87426 bytes (85.4 KB): `_retropack_functions` 45232, the damage
-script 21138, `_retropack` 15478, `_init_retropack` 3136, `_retropack_utility` 2265 and `_retropack_cfg` 177
+64 KB steps. The six scripts of this mod take 87677 bytes (85.6 KB): `_retropack_functions` 45232, the damage
+script 21138, `_retropack` 15727, `_init_retropack` 3136, `_retropack_utility` 2267 and `_retropack_cfg` 177
 (compressed source plus bytecode). That is two steps, 128 KB. The damage script is loaded in addition to the game's
 own, which stays in the game's zone.
 
