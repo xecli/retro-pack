@@ -71,8 +71,8 @@ Softlands()
 		self.softlandtext Destroy();
 		self.SoftLandTextRetro = "^1Disabled";
 	}
-	self.softlandtext = createFontString("DEFAULT", 1.0);
-	self.softlandtext setPoint("LEFT", "CENTER", 80, -35);
+	self.softlandtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.softlandtext setPoint("LEFT", "CENTER", rpX(80), rpY(-35));
 	self.softlandtext setText("Softland: " + self.SoftLandTextRetro + " ");
 	self.softlandtext.archived = self.NotStealth;
 }
@@ -388,8 +388,8 @@ autoProne()
 		self.autopronetext Destroy();
 		self.AutoProneTextRetro = "^1Disabled";
 	}
-	self.autopronetext = createFontString("DEFAULT", 1.0);
-	self.autopronetext setPoint("LEFT", "CENTER", 80, -45);
+	self.autopronetext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.autopronetext setPoint("LEFT", "CENTER", rpX(80), rpY(-45));
 	self.autopronetext setText("Auto-Prone: " + self.AutoProneTextRetro + " ");
 	self.autopronetext.archived = self.NotStealth;
 }
@@ -688,8 +688,8 @@ ToggleSpawnBinds()
 		self.ufotext Destroy();
 		self.UFOTextRetro = "^2Enabled";
 	}
-	self.ufotext = createFontString("DEFAULT", 1.0);
-	self.ufotext setPoint("LEFT", "CENTER", 80, -65);
+	self.ufotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.ufotext setPoint("LEFT", "CENTER", rpX(80), rpY(-65));
 	self.ufotext setText("UFO/Teleport Bind: " + self.UFOTextRetro + " ");
 	self.ufotext.archived = self.NotStealth;
 }
@@ -1046,8 +1046,8 @@ AimbotStrength()
 	}
     self iPrintln("Explosive Bullets: ^0" + self.aimbotRange + "^7");
 	self.ebtext Destroy();
-	self.ebtext = createFontString("DEFAULT", 1.0);
-	self.ebtext setPoint("LEFT", "CENTER", 80, -55);
+	self.ebtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.ebtext setPoint("LEFT", "CENTER", rpX(80), rpY(-55));
 	self.ebtext setText("Explosive Bullets: " + self.EBTextRetro + " ");
 	self.ebtext.archived = self.NotStealth;
 }
@@ -3046,8 +3046,8 @@ doubletapstog()
 		//self.doubletaptext Destroy();
 		//self.DoubleTapTextRetro = "^1Disabled";
 	}
-	//self.doubletaptext = createFontString("DEFAULT", 1.0);
-	//self.doublexptext setPoint("LEFT", "CENTER", 80, -15);
+	//self.doubletaptext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	//self.doublexptext setPoint("LEFT", "CENTER", rpX(80), rpY(-15));
 	//self.doubletaptext setText("Double Tap: " + self.DoubleTapTextRetro + " ");
 	//self.doubletaptext.archived = self.NotStealth;
 }
@@ -3300,8 +3300,8 @@ startBoltUp()
         self iPrintln("^5Press [{+actionslot 1}] to activate Bolt Movement");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "[{+actionslot 1}]";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3313,8 +3313,8 @@ startBoltUp()
         self iPrintln("^1+startBolt Off");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "^1Disabled";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3331,8 +3331,8 @@ startBoltDown()
         self iPrintln("^5Press [{+actionslot 2}] to activate Bolt Movement");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "[{+actionslot 2}]";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3344,8 +3344,8 @@ startBoltDown()
         self iPrintln("^1+startBolt Off");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "^1Disabled";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3363,8 +3363,8 @@ startBoltLeft()
         self iPrintln("^5Press [{+actionslot 3}] to activate Bolt Movement");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "[{+actionslot 3}]";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3376,8 +3376,8 @@ startBoltLeft()
         self iPrintln("^1+startBolt Off");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "^1Disabled";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3394,8 +3394,8 @@ startBoltRight()
         self iPrintln("^5Press [{+actionslot 4}] to activate Bolt Movement");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "[{+actionslot 4}]";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -3407,8 +3407,8 @@ startBoltRight()
         self iPrintln("^1+startBolt Off");
 		self.boltmtext Destroy();
 		self.BoltTextRetro = "^1Disabled";
-		self.boltmtext = createFontString("DEFAULT", 1.0);
-		self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+		self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 		self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 		self.boltmtext.archived = self.NotStealth;
     }
@@ -5440,8 +5440,8 @@ velocitybind1()
 		self notify("stopvelobind");
 		self iPrintln("Velocity Bind: ^1Off");
 		self.velotext Destroy();
-		self.velotext = createFontString("DEFAULT", 1.0);
-		self.velotext setPoint("LEFT", "CENTER", 80, -85);
+		self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 		self.velotext setText("Velocity Bind: ^1Disabled");
 		self.velotext.archived = self.NotStealth;
 	}
@@ -5456,8 +5456,8 @@ velocitybind11()
 	self iPrintLn("Current Velocity Bind: " + self.pers["RetroVelocity"] + " ");
 	self.velotext Destroy();
 	self.VelocityRetro = "[{+actionslot 1}]";
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 	for(;;)
@@ -5504,8 +5504,8 @@ velocitybind2()
 		self notify("stopvelobind");
 		self iPrintln("Velocity Bind: ^3Off");
 		self.velotext Destroy();
-		self.velotext = createFontString("DEFAULT", 1.0);
-		self.velotext setPoint("LEFT", "CENTER", 80, -85);
+		self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 		self.velotext setText("Velocity Bind: ^1Disabled");
 		self.velotext.archived = self.NotStealth;
 	}
@@ -5520,8 +5520,8 @@ velocitybind22()
 	self iPrintLn("Current Velocity Bind: " + self.pers["RetroVelocity"] + " ");
 	self.velotext Destroy();
 	self.VelocityRetro = "[{+actionslot 2}]";
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 	for(;;)
@@ -5568,8 +5568,8 @@ velocitybind3()
 		self notify("stopvelobind");
 		self iPrintln("Velocity Bind: ^3Off");
 		self.velotext Destroy();
-		self.velotext = createFontString("DEFAULT", 1.0);
-		self.velotext setPoint("LEFT", "CENTER", 80, -85);
+		self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 		self.velotext setText("Velocity Bind: ^1Disabled");
 		self.velotext.archived = self.NotStealth;
 	}
@@ -5582,8 +5582,8 @@ velocitybind33()
 	self iPrintLn("Current Velocity Bind: " + self.pers["RetroVelocity"] + " ");
 	self.velotext Destroy();
 	self.VelocityRetro = "[{+actionslot 3}]";
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 	for(;;)
@@ -5630,8 +5630,8 @@ velocitybind4()
 		self notify("stopvelobind");
 		self iPrintln("Velocity Bind: ^3Off");
 		self.velotext Destroy();
-		self.velotext = createFontString("DEFAULT", 1.0);
-		self.velotext setPoint("LEFT", "CENTER", 80, -85);
+		self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+		self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 		self.velotext setText("Velocity Bind: ^1Disabled");
 		self.velotext.archived = self.NotStealth;
 	}
@@ -5644,8 +5644,8 @@ velocitybind44()
 	self iPrintLn("Current Velocity Bind: " + self.pers["RetroVelocity"] + " ");
 	self.velotext Destroy();
 	self.VelocityRetro = "[{+actionslot 4}]";
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 	for(;;)
@@ -6192,8 +6192,8 @@ ResetVELOAxis()
 	self.VelocityRetro = ((0,0,0));
 	self.pers["RetroVelocity"] = self.VelocityRetro;
 	self.velotext Destroy();
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: ^1Disabled");
 	self.velotext.archived = self.NotStealth;
 }

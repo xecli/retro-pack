@@ -9,9 +9,9 @@ port is all in this folder.
 - Menu and all its features: _@rtros_ (justinabellera)
 - Xbox 360 port: ported by XeCLI
 
-**Not yet tested on a console.** The scripts compile and link, and the build checks that mod.ff reads back as built,
-but no part of the port has run on an Xbox 360 yet. Every feature in this file is untested until this line changes.
-The "Untested and known limits" section lists the parts most likely to need work.
+Version 1.0.1 of the port. Version 1.0.0 was run on a console in a Private Match with Bot Warfare SE, and every menu
+option worked. The larger menu of 1.0.1 (see "Fixes") has not been seen on a console yet. Parts not tried on a console
+are listed under "Untested and known limits".
 
 ## What you need
 
@@ -210,9 +210,18 @@ Not carried over: the author also took out the Wii checks, which the TU24 script
 final killcam record and the killcam text, which the TU24 script already has on. `tools/make_damage.py` makes the
 file from the TU24 script.
 
+## Fixes
+
+- 1.0.1: the menu was very small on the TV. Cause: the PC sizes (rows at font scale 0.65, the status lines at 1.0,
+  the boxes to match) were kept, and the console's fonts draw smaller than the PC's. Fix: every font scale, box size,
+  row step and position of the menu is multiplied by one number, `rpHudScale()` in `_retropack_utility.gsc` (2.0),
+  around the middle of the menu and status boxes, which is moved to the middle of the screen. The rows are now at
+  font scale 1.3, the size of Bot Warfare's menu text, and the whole menu stays inside the title-safe area. The two
+  lines printed at each spawn are the game's own message text and keep their size.
+
 ## Untested and known limits
 
-Everything is untested on a console (see the top). These are the parts most likely to need work:
+Every menu option of 1.0.0 worked on a console. Not yet checked there in detail:
 
 - The menu's text: every new line of text the menu draws uses one of the game's text slots for the rest of the
   match, and the game stops with an error when they run out. The author's menu has a few hundred rows; opening every
@@ -227,8 +236,8 @@ Everything is untested on a console (see the top). These are the parts most like
 ## Memory
 
 The game keeps the scripts of every loaded zone in one 2 MB block of script memory, and each mod.ff takes it in
-64 KB steps. The six scripts of this mod take 86751 bytes (84.7 KB): `_retropack_functions` 44842, the damage
-script 21138, `_retropack` 15311, `_init_retropack` 3136, `_retropack_utility` 2147 and `_retropack_cfg` 177
+64 KB steps. The six scripts of this mod take 87426 bytes (85.4 KB): `_retropack_functions` 45232, the damage
+script 21138, `_retropack` 15478, `_init_retropack` 3136, `_retropack_utility` 2265 and `_retropack_cfg` 177
 (compressed source plus bytecode). That is two steps, 128 KB. The damage script is loaded in addition to the game's
 own, which stays in the game's zone.
 

@@ -64,10 +64,36 @@ changeTheme( color )
     self.theme = color;
 }
 
+// port: menu size on the console (CX-110). The PC sizes (rows at font scale 0.65, the status lines at 1.0) are
+// too small on a TV, and the console's fonts draw smaller than the PC's. Every font scale, size and position of the
+// menu goes through these helpers: positions are given in the PC layout and scaled by rpHudScale() around the
+// layout's middle (x 91, y -83: the menu box and the status box together), which is moved to the screen middle.
+// At 2.0 the rows are at font scale 1.3, as in Bot Warfare's menu, and the whole menu spans x -292 to 328 and
+// y -130 to 131, inside the title-safe area of a 720p screen. Change the number here to make it all larger or smaller.
+rpHudScale()
+{
+    return 2.0;
+}
+
+rpX( x )
+{
+    return ( x - 91 ) * rpHudScale();
+}
+
+rpY( y )
+{
+    return ( y + 83 ) * rpHudScale();
+}
+
+rpZ( v )
+{
+    return v * rpHudScale();
+}
+
 createTextElem(font, fontscale, align, relative, x, y, sort, color, alpha, glowColor, glowAlpha, text)
 {
-    fontElem = CreateFontString( font, fontscale );
-    fontElem setPoint( align, relative, x, y );
+    fontElem = CreateFontString( font, rpZ( fontscale ) ); // port: scaled (rpHudScale)
+    fontElem setPoint( align, relative, rpX( x ), rpY( y ) );
     fontElem.sort = sort;
     fontElem.type = "text";
     fontElem setText(text);
@@ -102,6 +128,8 @@ createBarElem(align, relative, x, y, width, height, color, alpha, sort, shader)
         barElemBG.x = -2;
         barElemBG.y = -2;
     }
+    width = int( rpZ( width ) ); // port: scaled (rpHudScale)
+    height = int( rpZ( height ) );
     barElemBG.width = width;
     barElemBG.height = height;
     barElemBG.align = align;
@@ -114,7 +142,7 @@ createBarElem(align, relative, x, y, width, height, color, alpha, sort, shader)
     barElemBG setShader( shader, width , height );
     barElemBG._id_162B = false;
     barElemBG.sort = sort;
-    barElemBG setPoint(align, relative, x, y);
+    barElemBG setPoint(align, relative, rpX( x ), rpY( y ));
     return barElemBG;
 }
 

@@ -133,7 +133,7 @@ updatescroll() //infinity scroll by retro
 				self.hud.text[i] setSafeText("");
 			}
 		}
-		self.hud.scroller.y = self.MainY + ( 10 * self.Scroller );
+		self.hud.scroller.y = rpY( self.MainY + ( 10 * self.Scroller ) ); // port: scaled (rpHudScale)
 	}
 	else
 	{
@@ -152,7 +152,7 @@ updatescroll() //infinity scroll by retro
 				}
 				j++;
 			}           
-			self.hud.scroller.y = self.MainY + ( 10 * self.MenuMaxSizeHalf );
+			self.hud.scroller.y = rpY( self.MainY + ( 10 * self.MenuMaxSizeHalf ) ); // port: scaled (rpHudScale)
 		}
 		else
 		{
@@ -160,7 +160,7 @@ updatescroll() //infinity scroll by retro
 			{
 				self.hud.text[i] setSafeText(self.menu.text[self.menu.current][self.menu.text[self.menu.current].size+(i-self.MenuMaxSize)]);
 			}
-			self.hud.scroller.y = self.MainY + ( 10 * ((self.Scroller-self.menu.text[self.menu.current].size)+self.MenuMaxSize) );
+			self.hud.scroller.y = rpY( self.MainY + ( 10 * ((self.Scroller-self.menu.text[self.menu.current].size)+self.MenuMaxSize) ) ); // port: scaled (rpHudScale)
 		}
 	}
 }
@@ -794,33 +794,33 @@ openRetroMenu()
 		self.DoubleXPTextRetro = "^1Disabled";
 	}
 
-	self.velotext = createFontString("DEFAULT", 1.0);
-	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.velotext setPoint("LEFT", "CENTER", rpX(80), rpY(-85));
 	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
 	self.velotext.archived = self.NotStealth;
 
-	self.boltmtext = createFontString("DEFAULT", 1.0);
-	self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+	self.boltmtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.boltmtext setPoint("LEFT", "CENTER", rpX(80), rpY(-75));
 	self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
 	self.boltmtext.archived = self.NotStealth;
 
-	self.ufotext = createFontString("DEFAULT", 1.0);
-	self.ufotext setPoint("LEFT", "CENTER", 80, -65);
+	self.ufotext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.ufotext setPoint("LEFT", "CENTER", rpX(80), rpY(-65));
 	self.ufotext setText("UFO/Teleport Bind: " + self.UFOTextRetro + " ");
 	self.ufotext.archived = self.NotStealth;
 
-	self.ebtext = createFontString("DEFAULT", 1.0);
-	self.ebtext setPoint("LEFT", "CENTER", 80, -55);
+	self.ebtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.ebtext setPoint("LEFT", "CENTER", rpX(80), rpY(-55));
 	self.ebtext setText("Explosive Bullets: " + self.EBTextRetro + " ");
 	self.ebtext.archived = self.NotStealth;
 
-	self.autopronetext = createFontString("DEFAULT", 1.0);
-	self.autopronetext setPoint("LEFT", "CENTER", 80, -45);
+	self.autopronetext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.autopronetext setPoint("LEFT", "CENTER", rpX(80), rpY(-45));
 	self.autopronetext setText("Auto-Prone: " + self.AutoProneTextRetro + " ");
 	self.autopronetext.archived = self.NotStealth;
 
-	self.softlandtext = createFontString("DEFAULT", 1.0);
-	self.softlandtext setPoint("LEFT", "CENTER", 80, -35);
+	self.softlandtext = createFontString("DEFAULT", rpZ(1.0)); // port: scaled (rpHudScale)
+	self.softlandtext setPoint("LEFT", "CENTER", rpX(80), rpY(-35));
 	self.softlandtext setText("Softland: " + self.SoftLandTextRetro + " ");
 	self.softlandtext.archived = self.NotStealth;
 
