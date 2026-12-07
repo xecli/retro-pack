@@ -7,7 +7,7 @@ port is all in this folder.
 
 - Original: https://github.com/justinabellera/retro-pack (the "(Outdated) MW3" folder, menu version 1.0.2)
 - Menu and all its features: _@rtros_ (justinabellera)
-- Xbox 360 port: ported by XeCLI
+- Xbox 360 port: XeCLI
 
 Version 1.0.1 of the port. Every menu option was run on a console in a Private Match with Bot Warfare SE, and the
 menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too. Parts not tried on a
@@ -17,7 +17,7 @@ console are listed under "Untested and known limits".
 
 - An Xbox 360 that runs CodXe IW5 v1.0.0 or later, with Modern Warfare 3 at title update 24.
 - Private Match or System Link. The mod is for those two only: never play Xbox Live public matches with it.
-- Optional: Bot Warfare for CodXe IW5, for bots that move and fight. The menu has its own bots without it (see
+- Optional: Bot Warfare SE, for bots that move and fight. The menu has its own bots without it (see
   "Bots").
 
 ## Install
@@ -29,10 +29,10 @@ console are listed under "Untested and known limits".
    the whole file reads:
 
    ```
-   {"base_mods":["cxfonts","retropack"],"active_mod":"bot_warfare","menu_theme":"codxe"}
+   {"base_mods":["cxfonts","bot_warfare","retropack"],"active_mod":"","menu_theme":"codxe"}
    ```
 
-   Without Bot Warfare: `{"base_mods":["cxfonts","retropack"],"menu_theme":"codxe"}`. `"base_mods"` takes at most
+   Without Bot Warfare: `{"base_mods":["cxfonts","retropack"],"active_mod":"","menu_theme":"codxe"}`. `"base_mods"` takes at most
    four mods, the fonts included.
 3. Start the game and host a Private Match or a System Link game. At each spawn the menu prints its name and how to
    open it.
@@ -148,7 +148,8 @@ PC ran them on the player's own game). A line that is empty does nothing. Untest
 Plutonium-only things, replaced or left out:
 
 - Dvars the console game does not have, left out: `sv_enableBounces` (Easy Bounces on spawn), `sv_enabledoubletaps`,
-  `jump_autoBunnyHop`, `jump_disableFallDamage` and `con_gameMsgWindow0MsgTime`. Soft Lands now uses
+  `jump_autoBunnyHop`, `jump_disableFallDamage` and `con_gameMsgWindow0MsgTime`. CodXe IW5 v1.0.0 adds
+  `sv_enableBounces` for its CodJumper mode, but this port does not set it yet. Soft Lands now uses
   `bg_fallDamageMinHeight` and `bg_fallDamageMaxHeight` and puts back the values it found. The commented-out "Azza"
   code at the end of the init script, which switched the online and ranked match dvars, is not carried over.
 - `cmdexec` (the PC's console command call) is CodXe's command call; it is used only by the CFG binds.

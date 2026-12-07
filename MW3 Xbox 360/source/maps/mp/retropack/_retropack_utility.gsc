@@ -64,7 +64,7 @@ changeTheme( color )
     self.theme = color;
 }
 
-// port: menu size on the console (CX-110). The PC sizes (rows at font scale 0.65) are too small on a TV, and the
+// port: menu size on the console. The PC sizes (rows at font scale 0.65) are too small on a TV, and the
 // console's fonts draw smaller than the PC's. Every font scale, size and position of the menu goes through these
 // helpers: positions are given in PC layout units and multiplied by rpHudScale() around the middle of the menu box
 // and the status box together (x 77.5, y -83), which is put 20 right of and 12 below the middle of the screen.

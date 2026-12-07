@@ -1,17 +1,19 @@
 Retro Pack for Modern Warfare 3 on Xbox 360 (CodXe IW5, title update 24)
 
-The MW3 trickshot mod menu by _@rtros_ (justinabellera), https://github.com/justinabellera/retro-pack
-Xbox 360 port: ported by XeCLI.
+The MW3 trickshot mod menu by @rtros (justinabellera):
+https://github.com/justinabellera/retro-pack
+Xbox 360 port: XeCLI.
 
-Version 1.0.1. Every menu option of 1.0.0 worked on a console; the larger menu text of 1.0.1 is not yet
-seen on a console. The full README lists what is untested.
+Version 1.0.1. Every menu option was run on a console, and the menu size,
+LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there
+too. The full README lists what is untested.
 Private Match and System Link only. Never use it in Xbox Live public matches.
 
 Install
 - Put this folder at Hdd:\Games\Modern Warfare 3\_codxe\games\iw5\mods\retropack\
   (mod.ff, images\ and this file).
 - In _codxe\games\iw5\codxe.json add "retropack" to "base_mods", for example:
-  {"base_mods":["cxfonts","retropack"],"active_mod":"bot_warfare","menu_theme":"codxe"}
+  {"base_mods":["cxfonts","bot_warfare","retropack"],"active_mod":"","menu_theme":"codxe"}
 
 Controls
 - Open the menu: hold LT and press d-pad up.
@@ -24,8 +26,10 @@ Controls
 - With Bot Warfare, d-pad down opens Bot Warfare's menu.
 
 Files
-- mod.ff: the menu scripts and the game's damage script with the author's changes (melee does 1 damage, last stand
-  never ends in death, scr_forcekillcam forces the killcam).
+- mod.ff: the menu scripts and the game's damage script with the author's
+  changes (melee does 1 damage, last stand never ends in death,
+  scr_forcekillcam forces the killcam).
 - images\: the author's compass ping icons.
 
-The full README, the source and the build are in the "MW3 Xbox 360" folder of the port's repository.
+The full README, the source and the build are in the "MW3 Xbox 360" folder
+of the port's repository: https://github.com/xecli/retro-pack (branch xbox)

@@ -35,8 +35,8 @@ Every menu option was tried on a console in a Private Match with Bot Warfare SE.
 ## What you need
 
 - An Xbox 360 that runs unsigned code, with Modern Warfare 3 at title update 24.
-- [CodXe IW5](https://github.com/xecli/codxe-iw5) v1.0.0 or later on that console.
-- Optional: [Bot Warfare SE](https://github.com/xecli/iw5-bot-warfare-xenon) for bots that move and fight. The menu
+- [CodXe IW5](https://github.com/xecli/codxe/tree/iw5) v1.0.0 or later on that console.
+- Optional: [Bot Warfare SE](https://github.com/xecli/iw5-bot-warfare-xenon/tree/xenonse) for bots that move and fight. The menu
   can also spawn its own bots.
 
 Use it in Private Match or System Link only, never in public Xbox Live matches.
@@ -49,7 +49,7 @@ Use it in Private Match or System Link only, never in public Xbox Live matches.
    the file reads:
 
    ```
-   {"base_mods":["cxfonts","retropack"],"active_mod":"bot_warfare","menu_theme":"codxe"}
+   {"base_mods":["cxfonts","bot_warfare","retropack"],"active_mod":"","menu_theme":"codxe"}
    ```
 
 3. Start the game and host a Private Match. At each spawn the menu shows its name and how to open it.
@@ -75,7 +75,8 @@ The full list of pages, binds, changes from the PC version and known limits is i
 ## Get help
 
 - Ask in the [Discord](https://discord.gg/7fyndzCjkk). Include `_codxe\games\iw5\codxe.log` from the console.
-- Problems with the console port: open an issue on this fork. Problems with the PC versions belong to the
+- Problems with the console port: open an issue on
+  [xecli/retro-pack](https://github.com/xecli/retro-pack/issues). Problems with the PC versions belong to the
   [original repository](https://github.com/justinabellera/retro-pack).
 
 ## Credits
@@ -83,7 +84,7 @@ The full list of pages, binds, changes from the PC version and known limits is i
 - Retro Pack and every feature in its menu: @rtros ([justinabellera](https://github.com/justinabellera)). The
   original README is kept as [README.upstream.md](README.upstream.md).
 - Xbox 360 port: XeCLI.
-- [CodXe IW5](https://github.com/xecli/codxe-iw5), a fork of [CoD Xe](https://github.com/michaeloliverx/codxe) by
+- [CodXe IW5](https://github.com/xecli/codxe/tree/iw5), a fork of [CoD Xe](https://github.com/michaeloliverx/codxe) by
   Michael Oliver, which loads the mod on the console.
 - Scripts compiled with [gsc-tool](https://github.com/xensik/gsc-tool) by xensik.
 
