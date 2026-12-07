@@ -28,13 +28,18 @@ init()
 {
 	self endon("disconnect");
 	self endon("death");
-	if ( getDvar( "bots_manage_fill" ) == "" )
-		setDvar( "bots_manage_fill", 1 ); //amount of bots to maintain
+	// port: the bot dummy has its own dvars. The PC version shared bots_manage_fill and bots_manage_add with Bot
+	// Warfare; with both mods loaded the two would add bots at the same time. While Bot Warfare runs, it adds
+	// the bots and the dummy is off (addBots_).
+	if ( getDvar( "retropack_bots_fill" ) == "" )
+		setDvar( "retropack_bots_fill", 1 ); //amount of bots to maintain
 	
-	if ( getDvar( "bots_manage_add" ) == "" )
-		setDvar( "bots_manage_add", 1 ); //amount of bots to add to the game
+	if ( getDvar( "retropack_bots_add" ) == "" )
+		setDvar( "retropack_bots_add", 1 ); //amount of bots to add to the game
 	
-	level.numKills = 1; //disables first blood, change to 0 if u want to re-enable -retro
+	// port: the CFG bind scripts (level.script_1 to 4) are set in _retropack_cfg; nothing on the PC called it
+	maps\mp\retropack\_retropack_cfg::init();
+	level._id_2A8E = 1; //disables first blood, change to 0 if u want to re-enable -retro
     level thread onplayerconnect();
 	level thread addBots_();
 	level.menuName = "Retro Package"; //spawn in text menu name	
@@ -42,7 +47,7 @@ init()
 	level.menuSubHeader = "^5Modern Warfare 3"; //in-game menu subheader	
 	level.menuVersion = "1.0.2"; //menu version	
 	level.developer = "@rtros";
-	setDvar( "sv_enableBounces", 1 );
+	// port: sv_enableBounces is a Plutonium dvar; left out
 	setDvar( "g_TeamName_Allies", "^5Players");
 	setDvar( "g_TeamName_Axis", "Bots");
 }
@@ -55,7 +60,9 @@ onplayerconnect()
         player thread onplayerspawned();
         player thread initmenu();
         player thread watchDeath();
-		player thread doBinds();
+		// port: the quick binds start at every spawn (onplayerspawned); started here once, they ended at the
+		// player's first death
+		player.SpawnBinds = 1;
         player.spawnText = true;
 		self.ebonlyfor = "Snipers";
     }
@@ -67,13 +74,16 @@ onplayerspawned()
     for(;;)
     {
         self waittill("spawned_player");
-		if (isSubStr( self.guid, "bot" ))
+		if (isRetroBot( self ))
 		{
 			self thread loadBotSpawn();
 		}
 		else
 		{
             self freezeControls(false);
+			// port: the quick binds, at every spawn while they are on (Toggle UFO/Teleport Binds)
+			if (self.SpawnBinds == 1)
+				self thread doBinds();
 			if (self.pers["loc"] == true) 
 			{
 				self setOrigin( self.pers["savePos"] );
@@ -96,10 +106,8 @@ onplayerspawned()
 		}
 		setDvar( "timescale", 1.0);
 		setDvar( "sv_hostname", "^5" + level.menuName);
-		setDvar( "sv_enabledoubletaps", 1);
+		// port: sv_enabledoubletaps, jump_autoBunnyHop and jump_disableFallDamage are Plutonium dvars; left out
 		setDvar( "jump_slowdownEnable", 0 );
-		setDvar( "jump_autoBunnyHop", 1 );
-		setDvar( "jump_disableFallDamage", 0 );
 		setDvar( "testClients_doAttack", 0 );
 		setDvar( "testClients_doCrouch", 0 );
 		setDvar( "testClients_doMove", 0 );
@@ -125,6 +133,7 @@ resetTeamColour()
 monitorGrenade() 
 {
 	self endon( "disconnect" );
+	self endon( "death" ); // port: started at every spawn; one loop per life, not one more per death
 	for(;;) 
 	{
 		self waittill( "grenade_fire", grenade, weaponName );
@@ -200,19 +209,24 @@ addBots_()
 	level endon( "game_ended" );
 	self endon("disconnect");
 	self endon("death");
+	// port: the scripts of all mods start in the same frame; give Bot Warfare time to set its dvars
+	wait 3;
 	for ( ;; )
 	{
 		wait 0.5;
+		// port: Bot Warfare runs: it adds the bots
+		if ( getDvar( "bots_main" ) != "" && getDvarInt( "bots_main" ) )
+			continue;
 		addBots_loop_();
 	}
 }
 
 addBots_loop_()
 {
-	botsToAdd = GetDvarInt( "bots_manage_add" );
+	botsToAdd = GetDvarInt( "retropack_bots_add" );
 	if ( botsToAdd > 0 )
 	{
-		SetDvar( "bots_manage_add", 0 );
+		SetDvar( "retropack_bots_add", 0 );
 
 		if ( botsToAdd > 64 )
 			botsToAdd = 64;
@@ -224,7 +238,7 @@ addBots_loop_()
 		}
 	}
 	
-	fillAmount = getDvarInt( "bots_manage_fill" );
+	fillAmount = getDvarInt( "retropack_bots_fill" );
 	players = 0;
 	bots = 0;
 	spec = 0;
@@ -243,7 +257,7 @@ addBots_loop_()
 	}
 	amount = bots;
 	if ( amount < fillAmount )
-		setDvar( "bots_manage_add", 1 );
+		setDvar( "retropack_bots_add", 1 );
 }
 
 is_bot_()
@@ -251,7 +265,7 @@ is_bot_()
 	assert( isDefined( self ) );
 	assert( isPlayer( self ) );
 
-	return ( ( isDefined( self.pers["isBotDumb"] ) && self.pers["isBotDumb"] ) || ( isDefined( self.pers["isBot"] ) && self.pers["isBot"] ) || ( isDefined( self.pers["isBotWarfare"] ) && self.pers["isBotWarfare"] ) || isSubStr( self getguid() + "", "bot" ) );
+	return ( ( isDefined( self.pers["isBotDumb"] ) && self.pers["isBotDumb"] ) || ( isDefined( self.pers["isBot"] ) && self.pers["isBot"] ) || ( isDefined( self.pers["isBotWarfare"] ) && self.pers["isBotWarfare"] ) ); // port: no player id check (README)
 }
 
 /*
@@ -259,6 +273,14 @@ is_bot_()
 */
 doMatchBonus()
 {
+	// port: one counter and one pop-up per player. The PC script started a counter at every spawn, and each
+	// counter started a new pop-up thread every 0.875 seconds, each waiting for the end of the match: hundreds
+	// of threads after a few minutes, and as many pop-ups at the end.
+	self endon( "disconnect" );
+	if ( isDefined( self.rp_matchbonus ) )
+		return;
+	self.rp_matchbonus = true;
+	self thread doMatchBonusPopUp();
 	level endon( "game_ended" );
 	self.timepassed = 1;
 	for(;;)
@@ -277,13 +299,16 @@ getMatchBonus()
 		self.calcbonus += 40;
 	}
 	self.matchbonus = self.calcbonus + randomInt(7);
-	self thread doMatchBonusPopUp(self.matchbonus);
 }
 	
-doMatchBonusPopUp(value)
+doMatchBonusPopUp()
 {
+	self endon( "disconnect" );
 	level waittill( "game_ended" );
 	wait 2.5;
+	value = self.matchbonus;
+	if ( !isDefined( value ) )
+		return;
 	color = (1,1,0.5);
 	self.xpUpdateTotal = 0;	
 	self thread maps\mp\gametypes\_rank::xpPointsPopup( value, 0, color, 0 );
@@ -295,13 +320,14 @@ doMatchBonusPopUp(value)
 doClassChange()
 {
     self endon("disconnect");
+    self endon("death"); // port: started at every spawn and checks every frame: one loop per life, not one more per death
     self endon("endclassmid");
     oldclass = self.pers["class"];
     for(;;)
     {
         if(self.pers["class"] != oldclass)
         {
-            self maps\mp\gametypes\_class::giveloadout(self.pers["team"],self.pers["class"]);
+            self maps\mp\gametypes\_class::_id_2A52(self.pers["team"],self.pers["class"]);
             oldclass = self.pers["class"];
         }
         wait 0.05;
@@ -323,11 +349,13 @@ bindTeleportBots()
 	self endon("death");
 	self endon("endtog"); 
 	self endon ("endbinds");
-	self notifyOnPlayerCommand("bottele", "+actionslot 3");
+	self rpBind("bottele", "+actionslot 3");
 	for ( ;; )
 	{
 		self waittill("bottele");
-		if ( self GetStance() == "crouch" )
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
+		// port: d-pad left also moves the menu down; not while the menu is open
+		if ( self GetStance() == "crouch" && !self.menu.isOpen )
 		{
 			self thread TeleportBotEnemy();
 		} 
@@ -340,10 +368,15 @@ bindLocations()
 	self endon("death");
 	self endon("endtog"); 
 	self endon ("endbinds");
-	self notifyOnPlayerCommand("locsave", "+actionslot 2");
+	// port: d-pad up, not d-pad down: on the console d-pad down opens Bot Warfare's menu. Not with LT held
+	// (LT + d-pad up opens this menu) and not while the menu is open (d-pad up moves the menu up).
+	self rpBind("locsave", "+actionslot 1");
 	for ( ;; )
 	{
 		self waittill("locsave");
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
+		if ( self.menu.isOpen || self adsbuttonpressed() )
+			continue;
 		if ( self GetStance() == "crouch" )
 		{
 			self thread doLoadLocation();
@@ -369,17 +402,16 @@ bindUFO()
         self.UfoOn = 0;
         for(;;)
         {
-                if(self meleebuttonpressed() && self GetStance() == "crouch")
+                // port: RS click is also the menu's Back button; not while the menu is open
+                if(self meleebuttonpressed() && self GetStance() == "crouch" && !self.menu.isOpen)
                 {
                         if(self.UfoOn == 0)
                         {
                                 self.UfoOn = 1;
 								foreach(player in level.players)
 								{
-									player setClientDvar("con_gameMsgWindow0MsgTime", "1");
+									// port: con_gameMsgWindow0MsgTime is not in the console game; the message stays
 									player iprintln("^1Clip Warning: ^7" + self.name + "^7 is using UFO");
-									wait 0.02;
-									player setClientDvar("con_gameMsgWindow0MsgTime", "5");
 								}
                                 self.origweaps = self getWeaponsListOffhands();
                                 foreach(weap in self.origweaps)
@@ -414,63 +446,5 @@ bindUFO()
         }
 }
 
-/*
-	REAL AZZA CODE FROM HELIOS - BUT SHOWS "KILL CONFIRMED" ~ START
-*/
-/*
-heliosAzza()
-{
-	if((game["roundsWon"]["axis"] == 0) || (game["roundsWon"]["allies"] == 0) || (game["roundsPlayed"] == 0) && (getDvar( "firstRound" ) != true))
-	{
-		level.onlineGame = 1;
-		level.rankedMatch = 1;
-		self setClientDvar( "xblive_privatematch", 0);
-		self setClientDvar( "xblive_rankedmatch", "1" );
-		self setClientDvar( "onlinegame", "1" );
-		setDvar( "firstRound", true);
-		wait 1.5;
-		roundTimeAdd = getDvarInt( "scr_sd_timelimit" );
-		roundTimeAdd  = roundTimeAdd - 2.25;
-		setDvar( "scr_sd_timelimit", roundTimeAdd );
-	}
-	else if(getDvar( "firstRound" ) == true)
-	{
-		setDvar( "scr_sd_timelimit", 2.5 );
-		self thread doXPBAR();
-		self thread doXPBAR2();
-	}
-}
-*/
-
-/*
-doXPBAR()
-{
-	self waittill("spawned_player");
-	setDvar("ui_allow_teamchange", 1);
-	wait 1;
-	self setClientDvar("xblive_privatematch", 0);
-	self setClientDvar( "xblive_rankedmatch", "1" );
-	self setClientDvar( "onlinegame", "1" );
-	wait 2;
-	self setClientDvar("xblive_privatematch", 1);
-	self setClientDvar( "xblive_rankedmatch", "0" );
-	self setClientDvar( "onlinegame", "0" );
-}
-*/
-
-/*
-doXPBAR2()
-{
-	level waittill("game_ended");
-	self setClientDvar("xblive_privatematch", 0);
-	self setClientDvar( "xblive_rankedmatch", "1" );
-	self setClientDvar( "onlinegame", "1" );
-	wait 1;
-	self setClientDvar("xblive_privatematch", 1);
-	self setClientDvar( "xblive_rankedmatch", "0" );
-	self setClientDvar( "onlinegame", "0" );
-}
-*/
-/*
-	REAL AZZA CODE FROM HELIOS - BUT SHOWS "KILL CONFIRMED" ~ END
-*/
+// port: the PC file ends with code that is commented out and that switches the online and ranked match dvars.
+// It is not carried over: this port runs only in Private Match and System Link.

@@ -47,7 +47,14 @@ Softlands()
 	{
 		self.SoftLandsS = 1;
 		self iPrintln("Softlands: ^2[On]");
-		setDvar( "jump_disableFallDamage", "1" );
+		// port: jump_disableFallDamage is a Plutonium dvar; the stock way is a fall damage height out of reach
+		if ( !isDefined( level.rp_fallmin ) )
+		{
+			level.rp_fallmin = getDvar( "bg_fallDamageMinHeight" );
+			level.rp_fallmax = getDvar( "bg_fallDamageMaxHeight" );
+		}
+		setDvar( "bg_fallDamageMinHeight", 9998 );
+		setDvar( "bg_fallDamageMaxHeight", 9999 );
 		self.softlandtext Destroy();
 		self.SoftLandTextRetro = "^2Enabled";
 	}
@@ -55,7 +62,12 @@ Softlands()
 	{
 		self.SoftLandsS = 0;
 		self iPrintln("Softlands: ^1[Off]");
-		setDvar( "jump_disableFallDamage", "0" );
+		// port: back to the values from before Softlands was switched on
+		if ( isDefined( level.rp_fallmin ) )
+		{
+			setDvar( "bg_fallDamageMinHeight", level.rp_fallmin );
+			setDvar( "bg_fallDamageMaxHeight", level.rp_fallmax );
+		}
 		self.softlandtext Destroy();
 		self.SoftLandTextRetro = "^1Disabled";
 	}
@@ -112,10 +124,11 @@ pickupScavengerBag() //by retro
 {
 	self endon("endScavenger");
 	self endon("disconnect");
-    self notifyOnPlayerCommand(self.scavengerDpad, "+actionslot " + self.scavengerBind);
+    self rpBind(self.scavengerDpad, "+actionslot " + self.scavengerBind);
 	for (;;)
 	{
 		self waittill(self.scavengerDpad);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self playLocalSound( "scavenger_pack_pickup" );
 		self maps\mp\gametypes\_damagefeedback::updateDamageFeedback( "scavenger" );
 		
@@ -132,7 +145,7 @@ pickupScavengerBag() //by retro
 		primaryWeapons = self getWeaponsListPrimaries();	
 		foreach ( primary in primaryWeapons )
 		{
-			if ( !isCACPrimaryWeapon( primary ) && !level.scavenger_secondary )
+			if ( !maps\mp\_utility::_id_2827( primary ) && !level.scavenger_secondary )
 				continue;
 				
 			currentStockAmmo = self GetWeaponAmmoStock( primary );
@@ -186,7 +199,7 @@ StanceBotsFriendly()
 	{
 		if(level.players[i].pers["team"] == self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				if(level.players[i] GetStance() == "crouch")
 				{
@@ -222,7 +235,7 @@ StanceBotsEnemy()
 	{
 		if(level.players[i].pers["team"] != self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				if(level.players[i] GetStance() == "crouch")
 				{
@@ -307,7 +320,7 @@ KickBotsFriendly()
 	{
 		if(level.players[i].pers["team"] == self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				kick ( level.players[i] getEntityNumber() );
 			}
@@ -323,7 +336,7 @@ KickBotsEnemy()
 	{
 		if(level.players[i].pers["team"] != self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				kick ( level.players[i] getEntityNumber() );
 			}
@@ -337,7 +350,7 @@ FastRestart()
 {
 	for(i = 0; i < level.players.size; i++)
 	{
-		if (isSubStr( level.players[i].guid, "bot"))
+		if (isRetroBot( level.players[i] ))
 		{
 			kick ( level.players[i] getEntityNumber() );
 		}
@@ -429,7 +442,7 @@ ToggleBotSpawnFriendly()
 	{
 		if(level.players[i].pers["team"] == self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				level.players[i].pers["friendlybotorigin"] = self.origin;
 				level.players[i].pers["friendlybotangles"] = self.angles;
@@ -445,7 +458,7 @@ loadBotSpawnFriendly()
 {
 	for(i = 0; i < level.players.size; i++)
 	{
-		if (isSubStr( level.players[i].guid, "bot"))
+		if (isRetroBot( level.players[i] ))
 		{
 			if (level.players[i].pers["friendlybotspotstatus"] == "saved") 
 			{
@@ -462,7 +475,7 @@ ToggleBotSpawnEnemy()
 	{
 		if(level.players[i].pers["team"] != self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				level.players[i].pers["enemybotorigin"] = self.origin;
 				level.players[i].pers["enemybotangles"] = self.angles;
@@ -477,7 +490,7 @@ loadBotSpawnEnemy()
 {
 	for(i = 0; i < level.players.size; i++)
 	{
-		if (isSubStr( level.players[i].guid, "bot"))
+		if (isRetroBot( level.players[i] ))
 		{
 			if (level.players[i].pers["enemybotspotstatus"] == "saved") 
 			{
@@ -490,9 +503,13 @@ loadBotSpawnEnemy()
 
 changeMap(mapName)	
 { 	
-	self iPrintLn("^5Changing Map to ^7: "+mapName);	
+	// port: was cmdexec("map " + mapName). A script cannot load another map on the console; as in the script
+	// collection's map menu, the map is put where the private match lobby keeps it (ui_mapname) and the match is
+	// ended the way the host's End Game does. The host starts the next match from the lobby.
+	self iPrintLn("^5Next map ^7: "+mapName+"^7 (the match ends)");	
 	wait 1.75;	
-	cmdexec("map " + mapName);
+	setDvar( "ui_mapname", mapName );
+	level thread maps\mp\gametypes\_gamelogic::forceend();
 }	
 
 BotLoadingMaps() 	
@@ -572,7 +589,7 @@ loadBotSpawn()
 {	
 	for(i = 0; i < level.players.size; i++)	
 	{	
-		if (isSubStr( level.players[i].guid, "bot"))	
+		if (isRetroBot( level.players[i] ))	
 		{	
 			if (level.players[i].pers["enemybotspotstatus"] == "saved") 	
 			{	
@@ -761,6 +778,7 @@ Aimbot(damage,range) //helios port
 		c4 = undefined;
 		c4Target = undefined;
 		self waittill ("weapon_fired");
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		
 		weaponClass = self getCurrentWeapon();
 		forward = self getTagOrigin("tag_eye");
@@ -780,9 +798,9 @@ Aimbot(damage,range) //helios port
 					}
 				}
 			}
-			if (isDefined(player.c4array)) 
+			if (isDefined(player._id_179B)) 
 			{
-				foreach(c4 in player.c4array)
+				foreach(c4 in player._id_179B)
 				{
 					c4Target = undefined;
 					if (distance(c4.origin, ExpLocation) <= range) 
@@ -791,7 +809,7 @@ Aimbot(damage,range) //helios port
 					}
 				}
 			}
-			if((player == self) || (!isAlive(player)) || (level.teamBased && self.pers["team"] == player.pers["team"]))
+			if((player == self) || (!isAlive(player)) || (level._id_26D9 && self.pers["team"] == player.pers["team"]))
 				continue;
 			if(isDefined(aimAt))
 			{
@@ -807,9 +825,8 @@ Aimbot(damage,range) //helios port
 		
 		if(self.selecteb == "0")
 		{
-			if ( isSubStr(self getCurrentWeapon(), "cheytac") 
-			|| isSubStr(self getCurrentWeapon(), "iw5_barrett") 
-			|| isSubStr(self getCurrentWeapon(), "iw5_cheytac") 
+			// port: the two Intervention (cheytac) checks are left out: Plutonium weapon
+			if ( isSubStr(self getCurrentWeapon(), "iw5_barrett") 
 			|| isSubStr(self getCurrentWeapon(), "iw5_msr") 
 			|| isSubStr(self getCurrentWeapon(), "iw5_l118a") 
 			|| isSubStr(self getCurrentWeapon(), "iw5_l96a1") 
@@ -1130,8 +1147,8 @@ GodMode()
 		self notify("GodOff");
 		self.health = 100;
 		self.maxhealth = 100;
-		self maps\mp\gametypes\_damage::resetAttackerList();
-		self maps\mp\gametypes\_missions::healthRegenerated();
+		self maps\mp\gametypes\_damage::_id_2D31();
+		self maps\mp\gametypes\_missions::_id_2D61();
 		self.God = "^1[Off]";
 	}
 	else
@@ -1174,6 +1191,10 @@ ToggleReplenishAmmo()
 doAmmo()
 {
 	self endon("endreplenish");
+	// port: started at every spawn; without these it ran on after death (one more loop per life) and after
+	// the player left
+	self endon("disconnect");
+	self endon("death");
     while (1)
     {
 		wait 10;
@@ -1249,11 +1270,12 @@ doCanswap()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.canDpad, "+actionslot " + self.canbind);
+        self rpBind(self.canDpad, "+actionslot " + self.canbind);
         self waittill(self.canDpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         currentWeapon = self getCurrentWeapon();
-        ammo = self getWeaponAmmoClip();
-        stock = self getWeaponAmmoStock();
+        ammo = self getWeaponAmmoClip(currentWeapon); // port: the weapon was missing (needed by the game)
+        stock = self getWeaponAmmoStock(currentWeapon); // port: as above
         self takeWeapon(currentWeapon);
         self giveWeapon(currentWeapon);
         self setWeaponAmmoClip(currentWeapon, ammo);
@@ -1306,8 +1328,9 @@ C4X()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.c4dpad, "+actionslot " + self.c4bind);
+        self rpBind(self.c4dpad, "+actionslot " + self.c4bind);
         self waittill(self.c4dpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         //
         self.c4weap = self getCurrentWeapon();
         //self takeweapon(self.c4weap);
@@ -1365,8 +1388,9 @@ RepeaterX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.Repeaterdpad, "+actionslot " + self.Repeaterbind);
+        self rpBind(self.Repeaterdpad, "+actionslot " + self.Repeaterbind);
         self waittill(self.Repeaterdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         //
         self.Repeaterweap = self getCurrentWeapon();
         self setSpawnWeapon(self.Repeaterweap);
@@ -1396,9 +1420,11 @@ proneCROUCH()
     self endon("stopProne1");
     for(;;)
     {
-        self notifyOnPlayerCommand("prone1", "+stance");
+        self rpBind("prone1", "+stance");
         self waittill("prone1");
-        if(self.MenuOpen == false && self.prone1 == true)
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
+        // port: the PC check read self.MenuOpen, which this menu never sets; it now checks that the menu is closed
+        if(!self.menu.isOpen && self.prone1 == true)
         {
             self thread MidAirGflip();
         }
@@ -1470,13 +1496,14 @@ doBotsShootC() //final stand
 	SetDvar( "scr_forcelaststand", "1" );
     for(;;)
     {
-        self notifyOnPlayerCommand(self.bshootdpadc, "+actionslot " + self.bshootbindc);
+        self rpBind(self.bshootdpadc, "+actionslot " + self.bshootbindc);
         self waittill(self.bshootdpadc);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		for(i = 0; i < level.players.size; i++)
 		{
 			if(level.players[i].pers["team"] != self.pers["team"])
 			{
-				if (isSubStr( level.players[i].guid, "bot"))
+				if (isRetroBot( level.players[i] ))
 				{
 					self thread [[level.callbackPlayerDamage]](level.players[i], level.players[i], 999999999, 0, "MOD_RIFLE_BULLET", level.players[i] getCurrentWeapon(), (0,0,0), (0,0,0), "j_hip_le", 0);
 				}
@@ -1542,15 +1569,16 @@ doBotsShootF() //final stand
 	SetDvar( "scr_forcelaststand", "1" );
     for(;;)
     {
-        self notifyOnPlayerCommand(self.bshootdpadf, "+actionslot " + self.bshootbindf);
+        self rpBind(self.bshootdpadf, "+actionslot " + self.bshootbindf);
         self waittill(self.bshootdpadf);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self givePerk( "specialty_finalstand", false );
 		wait 0.01;
 		for(i = 0; i < level.players.size; i++)
 		{
 			if(level.players[i].pers["team"] != self.pers["team"])
 			{
-				if (isSubStr( level.players[i].guid, "bot"))
+				if (isRetroBot( level.players[i] ))
 				{
 					self thread [[level.callbackPlayerDamage]](level.players[i], level.players[i], 999999999, 0, "MOD_RIFLE_BULLET", level.players[i] getCurrentWeapon(), (0,0,0), (0,0,0), "j_hip_le", 0);
 				}
@@ -1617,8 +1645,9 @@ doBotsShootL() //last stand
 	SetDvar( "scr_forcelaststand", "1" );
     for(;;)
     {
-        self notifyOnPlayerCommand(self.bshootdpadl, "+actionslot " + self.bshootbindl);
+        self rpBind(self.bshootdpadl, "+actionslot " + self.bshootbindl);
         self waittill(self.bshootdpadl);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self givePerk( "specialty_laststandoffhand", false );
 		self givePerk( "specialty_pistoldeath", false );
 		wait 0.01;
@@ -1626,7 +1655,7 @@ doBotsShootL() //last stand
 		{
 			if(level.players[i].pers["team"] != self.pers["team"])
 			{
-				if (isSubStr( level.players[i].guid, "bot"))
+				if (isRetroBot( level.players[i] ))
 				{
 					//level.players[i] thread botsAim();
 					self thread [[level.callbackPlayerDamage]](level.players[i], level.players[i], 999999999, 0, "MOD_RIFLE_BULLET", level.players[i] getCurrentWeapon(), (0,0,0), (0,0,0), "j_hip_le", 0);
@@ -1687,8 +1716,9 @@ doBotsShoot()
 	SetDvar( "scr_forcelaststand", "1" );
     for(;;)
     {
-        self notifyOnPlayerCommand(self.bshootdpad, "+actionslot " + self.bshootbind);
+        self rpBind(self.bshootdpad, "+actionslot " + self.bshootbind);
         self waittill(self.bshootdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self givePerk( "specialty_laststandoffhand", false );
 		self givePerk( "specialty_pistoldeath", false );
 		setDvar("testClients_doAttack", 1);
@@ -1697,7 +1727,7 @@ doBotsShoot()
 		{
 			if(level.players[i].pers["team"] != self.pers["team"])
 			{
-				if (isSubStr( level.players[i].guid, "bot"))
+				if (isRetroBot( level.players[i] ))
 				{
 					level.players[i] thread botsAim();
 					MagicBullet(level.players[i] GetCurrentWeapon(), level.players[i] getTagOrigin("j_head"), self getTagOrigin("j_hip_le"), level.players[i]);
@@ -1718,7 +1748,7 @@ doBotsAim()
 	{
 		if(level.players[i].pers["team"] != self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot"))
+			if (isRetroBot( level.players[i] ))
 			{
 				level.players[i] thread botsAim();
 			}
@@ -1737,7 +1767,7 @@ botsAim()
 		aimAt = undefined;
 		foreach(player in level.players)
 		{
-			if((player == self) || (level.teamBased && self.pers["team"] == player.pers["team"]) || (!isAlive(player)))
+			if((player == self) || (level._id_26D9 && self.pers["team"] == player.pers["team"]) || (!isAlive(player)))
 				continue;
 			if(isDefined(aimAt))
 			{
@@ -1799,12 +1829,13 @@ BotsEMP()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.empdpad, "+actionslot " + self.empbind);
+        self rpBind(self.empdpad, "+actionslot " + self.empbind);
         self waittill(self.empdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		foreach ( player in level.players )
-		if(isSubStr(player.guid, "bot"))
+		if(isRetroBot( player ))
 		{
-			player thread maps\mp\killstreaks\_emp::EMP_Use( 0, 0 );
+			player thread maps\mp\killstreaks\_emp::_id_30E0( 0, 0 );
 		}
     }
     
@@ -1855,14 +1886,16 @@ JspinX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.Jspindpad, "+actionslot " + self.Jspinbind);
+        self rpBind(self.Jspindpad, "+actionslot " + self.Jspinbind);
         self waittill(self.Jspindpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 
         self setViewModel("projectile_tag");
         self setClientDvar("cg_gun_x", 5);
 
-        self notifyOnPlayerCommand(self.Jspindpad, "+actionslot " + self.Jspinbind);
+        self rpBind(self.Jspindpad, "+actionslot " + self.Jspinbind);
         self waittill(self.Jspindpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 
         self detachAll();
         self setClientDvar("cg_gun_x", 0);
@@ -1876,34 +1909,34 @@ giveSpecialist(s)
 {
 	if(s == "specialty_hardline")
 	{
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions(s);
-		self maps\mp\killstreaks\_killstreaks::setStreakCountToNext();
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5(s);
+		self maps\mp\killstreaks\_killstreaks::_id_28ED();
 	}
 	else if(s == "all_perks_bonus")
 	{
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_longersprint");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_fastreload");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_scavenger");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_blindeye");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_paint");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_hardline");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_coldblooded");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_quickdraw");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("ks_specialist2");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_assists_ks");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("_specialty_blastshield");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_detectexplosive");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_autospot");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_bulletaccuracy");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_quieter");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_stalker");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions("specialty_heartbreaker");
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions(s);
-		self maps\mp\killstreaks\_killstreaks::setStreakCountToNext();
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_longersprint");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_fastreload");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_scavenger");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_blindeye");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_paint");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_hardline");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_coldblooded");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_quickdraw");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("ks_specialist2");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_assists_ks");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("_specialty_blastshield");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_detectexplosive");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_autospot");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_bulletaccuracy");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_quieter");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_stalker");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5("specialty_heartbreaker");
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5(s);
+		self maps\mp\killstreaks\_killstreaks::_id_28ED();
 	}
 	else
 	{
-		self maps\mp\killstreaks\_perkstreaks::doPerkFunctions(s);
+		self maps\mp\killstreaks\_perkstreaks::_id_28F5(s);
 	}
 	self iPrintLn("^5Specialist Given ^7: "+ s);	
 }	
@@ -1959,8 +1992,9 @@ VishX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.Vishdpad, "+actionslot " + self.Vishbind);
+        self rpBind(self.Vishdpad, "+actionslot " + self.Vishbind);
         self waittill(self.Vishdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 
         self allowSpectateTeam( "freelook", true );
         self.sessionstate = "spectator";
@@ -2028,8 +2062,9 @@ NacModeX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.NacModdpad, "+actionslot " + self.NacModbind);
+        self rpBind(self.NacModdpad, "+actionslot " + self.NacModbind);
         self waittill(self.NacModdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         self thread NacModX();
     }
 }
@@ -2239,8 +2274,9 @@ BoltMovementX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.persMovementdpad, "+actionslot " + self.persMovementbind);
+        self rpBind(self.persMovementdpad, "+actionslot " + self.persMovementbind);
         self waittill(self.persMovementdpad); 
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 
         self thread executeMovement();
         self thread setMoveSpeed();
@@ -2420,10 +2456,11 @@ TogFPS()
 {
 	self endon("endFPS");
 	self endon("disconnect");
-    self notifyOnPlayerCommand(self.fpsdpad, "+actionslot " + self.fpsbind);
+    self rpBind(self.fpsdpad, "+actionslot " + self.fpsbind);
 	for (;;)
 	{
 		self waittill(self.fpsdpad);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		if ( self.togfps == false )
 		{
 			self.togfps = true;
@@ -2480,10 +2517,11 @@ TogFPS60()
 {
 	self endon("endFPS60");
 	self endon("disconnect");
-    self notifyOnPlayerCommand(self.fpsdpad60, "+actionslot " + self.fpsbind60);
+    self rpBind(self.fpsdpad60, "+actionslot " + self.fpsbind60);
 	for (;;)
 	{
 		self waittill(self.fpsdpad60);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		if ( self.togfps60 == false )
 		{
 			self.togfps60 = true;
@@ -2540,10 +2578,11 @@ TogFPS85()
 {
 	self endon("endFPS85");
 	self endon("disconnect");
-    self notifyOnPlayerCommand(self.fpsdpad85, "+actionslot " + self.fpsbind85);
+    self rpBind(self.fpsdpad85, "+actionslot " + self.fpsbind85);
 	for (;;)
 	{
 		self waittill(self.fpsdpad85);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		if ( self.togfps85 == false )
 		{
 			self.togfps85 = true;
@@ -2748,44 +2787,48 @@ execCFGScript(num)
 	{
 		self endon("endCFG1");
 		self endon("disconnect");
-		self notifyOnPlayerCommand(self.CFGDpad, "+actionslot " + self.CFGBind);
+		self rpBind(self.CFGDpad, "+actionslot " + self.CFGBind);
 		for (;;)
 		{
 			self waittill(self.CFGDpad); 
-			cmdexec(level.script_1);
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
+			self rpCfgExec(level.script_1); // port: see rpCfgExec
 		}
 	}
 	if(num == 2)
 	{
 		self endon("endCFG2");
 		self endon("disconnect");
-		self notifyOnPlayerCommand(self.CFGDpad2, "+actionslot " + self.CFGBind2);
+		self rpBind(self.CFGDpad2, "+actionslot " + self.CFGBind2);
 		for (;;)
 		{
 			self waittill(self.CFGDpad2); 
-			cmdexec(level.script_2);
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
+			self rpCfgExec(level.script_2); // port: see rpCfgExec
 		}
 	}
 	if(num == 3)
 	{
 		self endon("endCFG3");
 		self endon("disconnect");
-		self notifyOnPlayerCommand(self.CFGDpad3, "+actionslot " + self.CFGBind3);
+		self rpBind(self.CFGDpad3, "+actionslot " + self.CFGBind3);
 		for (;;)
 		{
 			self waittill(self.CFGDpad3); 
-			cmdexec(level.script_3);
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
+			self rpCfgExec(level.script_3); // port: see rpCfgExec
 		}
 	}
 	if(num == 4)
 	{
 		self endon("endCFG4");
 		self endon("disconnect");
-		self notifyOnPlayerCommand(self.CFGDpad4, "+actionslot " + self.CFGBind4);
+		self rpBind(self.CFGDpad4, "+actionslot " + self.CFGBind4);
 		for (;;)
 		{
 			self waittill(self.CFGDpad4); 
-			cmdexec(level.script_4);
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
+			self rpCfgExec(level.script_4); // port: see rpCfgExec
 		}
 	}
 }
@@ -2835,10 +2878,11 @@ BombX()
 {
 	self endon("endBomb");
 	self endon("disconnect");
-    self notifyOnPlayerCommand(self.Bombdpad, "+actionslot " + self.Bombbind);
+    self rpBind(self.Bombdpad, "+actionslot " + self.Bombbind);
 	for (;;)
 	{
         self waittill(self.Bombdpad); 
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		equipmentmod = "briefcase_bomb_defuse_mp";
 		CurrentGun=self getCurrentWeapon();
 		self giveWeapon("briefcase_bomb_defuse_mp");
@@ -2894,8 +2938,9 @@ IllusionReloadX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.IllusionReloaddpad, "+actionslot " + self.IllusionReloadbind);
+        self rpBind(self.IllusionReloaddpad, "+actionslot " + self.IllusionReloadbind);
         self waittill(self.IllusionReloaddpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         
 		currentWeapon = self getCurrentWeapon();
 		self setWeaponAmmoClip(currentWeapon, 0);
@@ -2952,8 +2997,9 @@ IllusionSprintX()
     self endon("disconnect");
     for(;;)
     {
-        self notifyOnPlayerCommand(self.IllusionSprintdpad, "+actionslot " + self.IllusionSprintbind);
+        self rpBind(self.IllusionSprintdpad, "+actionslot " + self.IllusionSprintbind);
         self waittill(self.IllusionSprintdpad);
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         
 		currentWeapon = self getCurrentWeapon();
 		self takeWeapon(currentWeapon);
@@ -3012,7 +3058,7 @@ TeleportBotFriendly()
 	{
 		if(level.players[i].pers["team"] == self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot" ))
+			if (isRetroBot( level.players[i] ))
 			{
 				level.players[i] setOrigin(bullettrace(self gettagorigin("j_head"), self gettagorigin("j_head") + anglesToForward(self getplayerangles()) * 1000000, 0, self)["position"]);
 				level.players[i] setplayerangles(vectortoangles(self gettagorigin("j_head") - level.players[i]gettagorigin("j_head")));
@@ -3032,7 +3078,7 @@ TeleportBotEnemy()
 	{
 		if(level.players[i].pers["team"] != self.pers["team"])
 		{
-			if (isSubStr( level.players[i].guid, "bot" ))
+			if (isRetroBot( level.players[i] ))
 			{
 				level.players[i] setOrigin(bullettrace(self gettagorigin("j_head"), self gettagorigin("j_head") + anglesToForward(self getplayerangles()) * 1000000, 0, self)["position"]);
 				level.players[i] setplayerangles(vectortoangles(self gettagorigin("j_head") - level.players[i]gettagorigin("j_head")));
@@ -3055,8 +3101,8 @@ roundReset()
 	game["roundsPlayed"] = 0;
 	game["teamScores"]["allies"] = 0;
 	game["teamScores"]["axis"] = 0;	
-	maps\mp\gametypes\_gamescore::updateTeamScore( "axis" );
-	maps\mp\gametypes\_gamescore::updateTeamScore( "allies" );
+	maps\mp\gametypes\_gamescore::_id_26EB( "axis" );
+	maps\mp\gametypes\_gamescore::_id_26EB( "allies" );
 	//self iPrintln("Rounds Reset");
 }
 
@@ -3094,7 +3140,7 @@ SpawnCrate()
     self.GreenCrate setModel( "com_plasticcase_friendly" );
     self.GreenCrate.angles = self.angles;
     self.GreenCrate.angle = self.angle;
-    self.GreenCrate CloneBrushmodelToScriptmodel( level.airDropCrateCollision );
+    self.GreenCrate CloneBrushmodelToScriptmodel( level._id_2E37 );
     self setOrigin(self.origin + (0, 0, 30));
 }
 
@@ -3163,10 +3209,11 @@ RetroBoltSave()
 retroSaveBolt()
 {
 	        self endon("dudestopbolt");
-            self notifyOnPlayerCommand("retrowannaboltsave", "+usereload");
+            self rpBind("retrowannaboltsave", "+usereload");
 			for (;;)
 			{
 				self waittill("retrowannaboltsave");
+				wait 0.05; // port: leave the player-command frame first (README, Port notes)
 				self thread boltSave();
 			}
 }
@@ -3205,10 +3252,11 @@ boltDel()
 retroDelBolt()
 {
 			self endon("dudestopbolt");
-			self notifyOnPlayerCommand("retrowannadelbolt", "weapnext");
+			self rpBind("retrowannadelbolt", "weapnext");
 			for (;;)
 			{
 			self waittill("retrowannadelbolt");
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
 			self thread boltDel();
 			}
 }
@@ -3218,10 +3266,11 @@ retroDelBolt()
 retroDisableBolt()
 {
 			self endon("dudestopbolt");
-			self notifyOnPlayerCommand("boltretro3", "+actionslot 1");
+			self rpBind("boltretro3", "+actionslot 1");
 			for (;;)
 			{
 			self waittill("boltretro3");
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
 			self iPrintln("^5Bolt Movement Tool: ^1[Disabled]");
 			self notify ("dudestopbolt");
 			wait 1;
@@ -3231,10 +3280,11 @@ retroDisableBolt()
 
 fullyDisableBolt()
 {
-	self notifyOnPlayerCommand("emptynessnothingretro", "+actionslot 1");
+	self rpBind("emptynessnothingretro", "+actionslot 1");
 	for (;;)
 	{
 	self waittill("emptynessnothingretro");
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
 	self notify ("dudestopbolt");
 	}
 }
@@ -3369,8 +3419,9 @@ bindNonLoop()
     self endon("stopboltbind");
     for(;;)
     {
-		self notifyOnPlayerCommand( self.boltbind, "+actionslot " + self.boltdpad );
+		self rpBind( self.boltbind, "+actionslot " + self.boltdpad );
 		self waittill(self.boltbind);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		if(self.boltdpad != "")
 		{
 			self thread BoltStart();
@@ -3410,11 +3461,12 @@ BoltStart()
 WatchJumping(model)
 {
     self endon("disconnect");
-    self notifyOnplayerCommand( "detachBolt", "+gostand" );
+    self rpBind( "detachBolt", "+gostand" );
 
     for(;;)
     {
         self waittill("detachBolt");
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         self Unlink();
         model delete();
     }
@@ -3444,11 +3496,12 @@ secretmultimala()
 	self endon("death");
 	self endon("disconnect");
 	self iPrintln("^5Press [{+actionslot 4}] for Glitch, do not have any Equipment while using.");
-	self notifyOnPlayerCommand("cameqz", "+actionslot 4");
+	self rpBind("cameqz", "+actionslot 4");
 	for (;;)
 	{
 	
 	self waittill("cameqz");
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
 	TestMala = self getCurrentWeapon();
 	equipmentmod = "claymore_mp";
 	self giveWeapon("claymore_mp");
@@ -3578,8 +3631,9 @@ vishbind()
 	self endon ("VishBind0");
 	for(;;)
 	{
-		self notifyOnPlayerCommand(self.pers["Vishd"], "+actionslot " + self.pers["Vishb"]);
+		self rpBind(self.pers["Vishd"], "+actionslot " + self.pers["Vishb"]);
 		self waittill (self.pers["Vishd"]);	  
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self allowSpectateTeam( "freelook", true );
 		self.sessionstate = "spectator";
 		self setContents( 0 );
@@ -3707,10 +3761,11 @@ nacBind()
 	self endon("death");
 	self endon("disconnect");
 	self endon("stopna");
-	self notifyOnPlayerCommand(self.pers["nacd"], "+actionslot " + self.pers["nacb"]);
+	self rpBind(self.pers["nacd"], "+actionslot " + self.pers["nacb"]);
 	for(;;)
 	{
 		self waittill(self.pers["nacd"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		if(!self.npr)
 		{
 			if(self.nacpronto==0)
@@ -3892,10 +3947,11 @@ rapidfireBind()
 	self endon("disconnect");
 	self endon("death");
 	self endon("rapidfireBind0");
-	self notifyOnPlayerCommand(self.pers["rapidfired"], "+actionslot " + self.pers["rapidfireb"]);
+	self rpBind(self.pers["rapidfired"], "+actionslot " + self.pers["rapidfireb"]);
 	for(;;)
 	{
 		self waittill(self.pers["rapidfired"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		cw = self getcurrentweapon();
 		wait 0.01;
 		self giveweapon(self.pers["houweap"]);
@@ -4009,10 +4065,11 @@ bombbind()
 	self endon("disconnect");
 	self endon("death");
 	self endon("bombBind0");
-	self notifyOnPlayerCommand(self.pers["bombd"], "+actionslot " + self.pers["bombb"]);
+	self rpBind(self.pers["bombd"], "+actionslot " + self.pers["bombb"]);
 	for(;;)
 	{
 		self waittill(self.pers["bombd"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self thread bombplant();
 		wait .01;
 	}
@@ -4142,10 +4199,11 @@ ccbBind()
 {
 	self endon("disconnect");
 	self endon("ccbBind0");
-	self notifyOnPlayerCommand(self.pers["ccbd"], "+actionslot " + self.pers["ccbb"]);
+	self rpBind(self.pers["ccbd"], "+actionslot " + self.pers["ccbb"]);
 	for(;;)
 	{
 		self waittill(self.pers["ccbd"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self thread doclass();
 		wait 0.1;
 	}
@@ -4153,8 +4211,8 @@ ccbBind()
 
 doclass()
 {
-	self maps\mp\gametypes\_class::setClass( self.pers["class"]);
-	self maps\mp\gametypes\_class::giveLoadout( self.pers["team"], self.pers["class"]);
+	self maps\mp\gametypes\_class::_id_2AEE( self.pers["class"]);
+	self maps\mp\gametypes\_class::_id_2A52( self.pers["team"], self.pers["class"]);
 	self iPrintlnBold("");
 	waitframe();
 	self notify("classchanged");
@@ -4259,10 +4317,11 @@ ggbBind()
 {
 	self endon("disconnect");
 	self endon("ggbBind0");
-	self notifyOnPlayerCommand(self.pers["ggbd"], "+actionslot " + self.pers["ggbb"]);
+	self rpBind(self.pers["ggbd"], "+actionslot " + self.pers["ggbb"]);
 	for(;;)
 	{
 		self waittill(self.pers["ggbd"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self thread gl_gunglitch();
 	}
 }
@@ -4376,10 +4435,11 @@ proneBind()
 	self endon("disconnect");
 	self endon("death");
 	self endon("proneBind0");
-	self notifyOnPlayerCommand(self.pers["proned"], "+actionslot " + self.pers["proneb"]);
+	self rpBind(self.pers["proned"], "+actionslot " + self.pers["proneb"]);
 	for(;;)
 	{
 		self waittill(self.pers["proned"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self SetStance( "prone" );
 		wait 0.001;
 		self SetStance( "prone" );
@@ -4452,8 +4512,9 @@ endcowboy()
 {
 	for(;;)
     {
-		self notifyOnPlayerCommand( "endCowboyy", "+actionslot 3" );
+		self rpBind( "endCowboyy", "+actionslot 3" );
 		self waittill("endCowboyy");
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		{
 			if(self getcurrentweapon()== "iw5_aa12_mp")
 			{
@@ -4525,10 +4586,11 @@ changeclassOB()
 wait .1;
 self openmenu(game[ "menu_changeclass_" + self.team ] );
 self waittill("menuresponse",menu,classname);
+wait 0.05; // port: leave the player-command frame first (README, Port notes)
 self setclientdvar("cl_noprint", "1");
 wait .1;
-self maps\mp\gametypes\_class::setclass(self.pers["class"] );
-self maps\mp\gametypes\_class::giveloadout(self.pers["team"], self.pers["class"] );
+self maps\mp\gametypes\_class::_id_2AEE(self.pers["class"] );
+self maps\mp\gametypes\_class::_id_2A52(self.pers["team"], self.pers["class"] );
 wait .1;
 self setclientdvar("cl_noprint", "0");
 }
@@ -4567,10 +4629,11 @@ knifeLunge()
 		self.knifelunge = true;
 		self.midairlunge = true;
 		self.clip = true;
-		self notifyOnPlayerCommand("lunge", "+melee_zoom");
+		self rpBind("lunge", "+melee_zoom");
 		for(;;)
 		{
 			self waittill("lunge");
+			wait 0.05; // port: leave the player-command frame first (README, Port notes)
 			if(!self.midairlunge && !(self isOnGround()))
 				continue;
 			self thread lookAtBot();
@@ -4602,8 +4665,9 @@ basedsentrylol()
     {
 	self iPrintln("^2Press [{+actionslot 3}] For Walking Sentry Glitch");
 	self iPrintln("^1Make Sure The Sentry Gun Is Out Already");
-        self notifyOnPlayerCommand( "niggz", "+actionslot 3" );
+        self rpBind( "niggz", "+actionslot 3" );
         self waittill( "niggz" );
+        wait 0.05; // port: leave the player-command frame first (README, Port notes)
         if( !self.menu["active"] )
         {
 		self disableweapons();
@@ -4624,15 +4688,16 @@ ah6Bind()
 	self endon("disconnect");
 	self endon("death");
 	self endon("ah6Bind0");
-	self notifyOnPlayerCommand(self.pers["ah6d"], "+actionslot " + self.pers["ah6b"]);
+	self rpBind(self.pers["ah6d"], "+actionslot " + self.pers["ah6b"]);
 	for (;;)
 	{
 		self waittill(self.pers["ah6d"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		foreach ( player in level.players )
-		if(isSubStr(player.guid, "bot"))
+		if(isRetroBot( player ))
 		{
 		self givePerk("specialty_blindeye");
-		player thread maps\mp\killstreaks\_helicopter_guard::tryUseLBSupport( 0, 0 );
+		player thread maps\mp\killstreaks\_helicopter_guard::_id_30BB( 0, 0 );
 		}
 	}
 }
@@ -4737,10 +4802,11 @@ smoothbind()
 	self endon("disconnect");
 	self endon("death");
 	self endon("smoothBind0");
-	self notifyOnPlayerCommand(self.pers["smoothd"], "+actionslot " + self.pers["smoothb"]);
+	self rpBind(self.pers["smoothd"], "+actionslot " + self.pers["smoothb"]);
 	for(;;)
 	{
 		self waittill(self.pers["smoothd"]);
+		wait 0.05; // port: leave the player-command frame first (README, Port notes)
 		self disableweapons();
 		wait 0.0000000001;
 		self enableWeapons();
@@ -4926,6 +4992,7 @@ LadderEleThink(enter, exit)
 					wait .3;
 					{
 						player waittill("stance_crouch");
+						wait 0.05; // port: leave the player-command frame first (README, Port notes)
 						{
 							//player iprintln("kachigga my nword");
 							//player thread flagelesprint();
@@ -5161,6 +5228,7 @@ foundation_ele()
 elesprint()
 {
 	self waittill("sprint_begin");
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
 	{
 		if(self.inele == true)
 		{
@@ -5394,9 +5462,11 @@ velocitybind11()
 	self.velotext.archived = self.NotStealth;
 	for(;;)
 	{
-	self notifyOnPlayerCommand("RetroVelocityBind1", "+actionslot 1");
+	self rpBind("RetroVelocityBind1", "+actionslot 1");
 	self waittill ("RetroVelocityBind1");
-	if(self.CurrentMenu == "Closed")
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
+	// port: the PC check read self.CurrentMenu, which this menu never sets; it now checks that the menu is closed
+	if(!self.menu.isOpen)
 	{
 		//no multiple points
 	if(!isDefined (self.pers["velopoint1"]))
@@ -5456,9 +5526,11 @@ velocitybind22()
 	self.velotext.archived = self.NotStealth;
 	for(;;)
 	{
-	self notifyOnPlayerCommand("RetroVelocityBind2", "+actionslot 2");
+	self rpBind("RetroVelocityBind2", "+actionslot 2");
 	self waittill ("RetroVelocityBind2");
-	if(self.CurrentMenu == "Closed")
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
+	// port: the PC check read self.CurrentMenu, which this menu never sets; it now checks that the menu is closed
+	if(!self.menu.isOpen)
 	{
 		//no multiple points
 	if(!isDefined (self.pers["velopoint1"]))
@@ -5516,9 +5588,11 @@ velocitybind33()
 	self.velotext.archived = self.NotStealth;
 	for(;;)
 	{
-	self notifyOnPlayerCommand("RetroVelocityBind3", "+actionslot 3");
+	self rpBind("RetroVelocityBind3", "+actionslot 3");
 	self waittill ("RetroVelocityBind3");
-	if(self.CurrentMenu == "Closed")
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
+	// port: the PC check read self.CurrentMenu, which this menu never sets; it now checks that the menu is closed
+	if(!self.menu.isOpen)
 	{
 		//no multiple points
 	if(!isDefined (self.pers["velopoint1"]))
@@ -5576,9 +5650,11 @@ velocitybind44()
 	self.velotext.archived = self.NotStealth;
 	for(;;)
 	{
-	self notifyOnPlayerCommand("RetroVelocityBind4", "+actionslot 4");
+	self rpBind("RetroVelocityBind4", "+actionslot 4");
 	self waittill ("RetroVelocityBind4");
-	if(self.CurrentMenu == "Closed")
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
+	// port: the PC check read self.CurrentMenu, which this menu never sets; it now checks that the menu is closed
+	if(!self.menu.isOpen)
 	{
 		//no multiple points
 	if(!isDefined (self.pers["velopoint1"]))
@@ -5712,55 +5788,9 @@ printVeloPoints()
 	}
 }
 
-oneVelocity() 
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("oneVelocity", "+oneVelocity");
-	self waittill ("oneVelocity");
-	self setVelocity((self.pers["velopoint1"])); 
-	}
-}
-
-twoVelocity()
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("twoVelocity", "+twoVelocity");
-	self waittill ("twoVelocity");
-	self setVelocity((self.pers["velopoint2"])); 
-	}
-}
-
-threeVelocity()
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("threevelo", "+threevelocity");
-	self waittill ("threevelo");
-	self setVelocity((self.pers["velopoint3"])); 
-	}
-}
-
-fourVelocity()
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("fourvelo", "+fourvelocity");
-	self waittill ("fourvelo");
-	self setVelocity((self.pers["velopoint4"]));
-	}
-}
-
-fiveVelocity()
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("fiveVelo", "+fiveVelocity");
-	self waittill ("fiveVelo");
-	self setVelocity((self.pers["velopoint5"]));
-	}
-}
+// port: oneVelocity() to fiveVelocity() waited for +oneVelocity to +fiveVelocity
+// by PC key binds. Nothing in the MW3 script starts them, and a controller has no such
+// commands; the d-pad velocity binds play the saved velocity points (VelocityPointTracker). Left out.
 
 playRetroVelocity()
 {
@@ -6034,49 +6064,9 @@ velodivide6()
 self thread settingSpeedVelodivide( 1.35 );
 }
 
-cfgVelo() 
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("Velocity123", "+velo");
-	self waittill ("Velocity123");
-	self.momentum1 = getDvarFloat("cg_hudproneY");
-	self.momentum2 = getDvarFloat("ui_altscene");
-	self.momentum3 = getDvarFloat("ui_browserfriendlyfire");
-	waitframe();
-	//self setVelocity(self.pers["newvelocity"]);
-	self setVelocity(((self.momentum1),(self.momentum2),(self.momentum3)));
-	//self setStance ("crouch");
-	}
-}
-
-cfgTele() 
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("cfgtele", "+tele");
-	self waittill ("cfgtele");
-	self.teleport1 = getDvarFloat("cg_hudproneY");
-	self.teleport2 = getDvarFloat("ui_altscene");
-	self.teleport3 = getDvarFloat("ui_browserfriendlyfire");
-	waitframe();
-	self setOrigin(((self.teleport1),(self.teleport2),(self.teleport3)));
-	}
-}
-
-cfgAngles() 
-{
-	for(;;)
-	{
-	self notifyOnPlayerCommand("cfgangles", "+angles");
-	self waittill ("cfgangles");
-	self.angles1 = getDvarFloat("cg_hudproneY");
-	self.angles2 = getDvarFloat("ui_altscene");
-	waitframe();
-	self setPlayerAngles(((self.angles1),(self.angles2), 0));
-	}
-}
-
+// port: cfgVelo(), cfgTele() and cfgAngles() waited for +velo, +tele and +angles and read their values from dvars set
+// by a PC config file. Nothing in the MW3 script starts them, and a controller has no such
+// commands; the d-pad velocity binds play the saved velocity points (VelocityPointTracker). Left out.
 
 NorthEdit(number)
 {
@@ -6182,9 +6172,11 @@ getVeloBind()
 	
 	for(;;) //Loop
 	{
-	self notifyOnPlayerCommand("velocity5", "+actionslot 1");
+	self rpBind("velocity5", "+actionslot 1");
 	self waittill ("velocity5");
-	if(self.CurrentMenu == "Closed")
+	wait 0.05; // port: leave the player-command frame first (README, Port notes)
+	// port: the PC check read self.CurrentMenu, which this menu never sets; it now checks that the menu is closed
+	if(!self.menu.isOpen)
 	{
 		self.pers["newvelocity"] = self getVelocity();
 		wait .1;

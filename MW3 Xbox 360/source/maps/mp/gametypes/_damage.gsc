@@ -1,2999 +1,2764 @@
-#include maps\mp\_utility;
-#include maps\mp\gametypes\_hud_util;
-#include common_scripts\utility;
+// maps/mp/gametypes/_damage for Retro Pack on CodXe IW5 (Modern Warfare 3, Xbox 360, title update 24).
+//
+// This is the game's own TU24 script, decompiled with gsc-tool 1.4.10, with the changes the Retro Pack author
+// (_@rtros_, https://github.com/justinabellera/retro-pack) made to the PC script. The PC file is the stock script
+// of the PC game with those changes; the TU24 script differs from it in places, so only the author's changes are
+// carried over. Each change is marked "retropack:":
+// - scr_forcekillcam set to anything but 0 forces the killcam.
+// - A melee hit does 1 damage.
+// - Last stand and final stand never end in death: no suicide when last stand is not allowed, health is not set
+//   to 1, no suicide button, and the player is revived when the last stand time runs out.
+// Left out: the author also removed the Wii checks (using_wii), which the TU24 script does not have, and
+// uncommented the final killcam record and the killcam text, which the TU24 script already runs.
+// Names written as _id_XXXX are names gsc-tool does not know; they are the game's own.
 
-NUM_KILLS_GIVE_NUKE = 25;
-
-isSwitchingTeams()
+_id_2CBE()
 {
-	if ( isDefined( self.switching_teams ) )
-		return true;
+    if ( isdefined( self.switching_teams ) )
+        return 1;
 
-	return false;
+    return 0;
 }
-
 
-isTeamSwitchBalanced()
+isteamswitchbalanced()
 {
-	playerCounts = self maps\mp\gametypes\_teams::CountPlayers();
-	playerCounts[ self.leaving_team ] -- ;
-	playerCounts[ self.joining_team ]++ ;
-
-	return( ( playerCounts[ self.joining_team ] - playerCounts[ self.leaving_team ] ) < 2 );
+    var_0 = maps\mp\gametypes\_teams::_id_2764();
+    var_0[self.leaving_team]--;
+    var_0[self.joining_team]++;
+    return var_0[self.joining_team] - var_0[self.leaving_team] < 2;
 }
-
 
-isFriendlyFire( victim, attacker )
+_id_2CC0( var_0, var_1 )
 {
-	if ( !level.teamBased )
-		return false;
-	
-	if ( !isDefined( attacker ) )
-		return false;
-	
-	if ( !isPlayer( attacker ) && !isDefined( attacker.team ) )
-		return false;
-	
-	if ( victim.team != attacker.team )
-		return false;
-	
-	if ( victim == attacker )
-		return false;
-	
-	return true;
-}
-
+    if ( !level._id_26D9 )
+        return 0;
 
-killedSelf( attacker )
-{
-	if ( !isPlayer( attacker ) )
-		return false;
+    if ( !isdefined( var_1 ) )
+        return 0;
 
-	if ( attacker != self )
-		return false;
+    if ( !isplayer( var_1 ) && !isdefined( var_1.team ) )
+        return 0;
 
-	return true;
-}
+    if ( var_0.team != var_1.team )
+        return 0;
 
+    if ( var_0 == var_1 )
+        return 0;
 
-isHeadShot( sWeapon, sHitLoc, sMeansOfDeath, attacker )
-{	
-	if ( isDefined( attacker ) )
-	{
-		if ( attacker.code_classname == "script_vehicle" && isDefined( attacker.owner ) )
-			return false;
-		if ( attacker.code_classname == "misc_turret" && isDefined( attacker.owner ) )
-			return false;
-		if ( attacker.code_classname == "script_model" && isDefined( attacker.owner ) )
-			return false;
-	}
-	
-	return( sHitLoc == "head" || sHitLoc == "helmet" ) && sMeansOfDeath != "MOD_MELEE" && sMeansOfDeath != "MOD_IMPACT" && !isEnvironmentWeapon( sWeapon );
+    return 1;
 }
-
 
-handleTeamChangeDeath()
+killedself( var_0 )
 {
-	if ( !level.teamBased )
-		return;
+    if ( !isplayer( var_0 ) )
+        return 0;
 
-	// this might be able to happen now, but we should remove instances where it can
-	assert( self.leaving_team != self.joining_team );
+    if ( var_0 != self )
+        return 0;
 
-	if ( self.joining_team == "spectator" || !isTeamSwitchBalanced() )
-	{
-		self thread [[ level.onXPEvent ]]( "suicide" );
-		self incPersStat( "suicides", 1 );
-		self.suicides = self getPersStat( "suicides" );
-	}
+    return 1;
 }
 
-
-handleWorldDeath( attacker, lifeId, sMeansOfDeath, sHitLoc )
+isheadshot( var_0, var_1, var_2, var_3 )
 {
-	if ( !isDefined( attacker ) )
-		return;
+    if ( isdefined( var_3 ) )
+    {
+        if ( var_3.code_classname == "script_vehicle" && isdefined( var_3.owner ) )
+            return 0;
 
-	if ( !isDefined( attacker.team ) )
-	{	
-		handleSuicideDeath( sMeansOfDeath, sHitLoc );
-		return;
-	}
-	
-	assert( attacker.team == "axis" || attacker.team == "allies" );
+        if ( var_3.code_classname == "misc_turret" && isdefined( var_3.owner ) )
+            return 0;
 
-	if ( ( level.teamBased && attacker.team != self.team ) || !level.teamBased )
-	{
-		if ( isDefined( level.onNormalDeath ) && isPlayer( attacker ) && attacker.team != "spectator" )
-			[[ level.onNormalDeath ]]( self, attacker, lifeId );
-	}
-}
+        if ( var_3.code_classname == "script_model" && isdefined( var_3.owner ) )
+            return 0;
+    }
 
+    return ( var_1 == "head" || var_1 == "helmet" ) && var_2 != "MOD_MELEE" && var_2 != "MOD_IMPACT" && !maps\mp\_utility::_id_2CC3( var_0 );
+}
 
-handleSuicideDeath( sMeansOfDeath, sHitLoc )
+_id_2CC4()
 {
-	self SetCardDisplaySlot( self, 7 );
-	self openMenu( "killedby_card_display" );
+    if ( !level._id_26D9 )
+        return;
 
-	self thread [[ level.onXPEvent ]]( "suicide" );
-	self incPersStat( "suicides", 1 );
-	self.suicides = self getPersStat( "suicides" );
-	
-	if ( !matchMakingGame() )
-		self incPlayerStat( "suicides", 1 );
+    if ( self.joining_team == "spectator" || !isteamswitchbalanced() )
+    {
+        self thread [[ level.onxpevent ]]( "suicide" );
+        maps\mp\_utility::_id_26FB( "suicides", 1 );
+        self._id_2B6B = maps\mp\_utility::getpersstat( "suicides" );
+    }
+}
 
-	scoreSub = maps\mp\gametypes\_tweakables::getTweakableValue( "game", "suicidepointloss" );
-	maps\mp\gametypes\_gamescore::_setPlayerScore( self, maps\mp\gametypes\_gamescore::_getPlayerScore( self ) - scoreSub );
+_id_2CC5( var_0, var_1, var_2, var_3 )
+{
+    if ( !isdefined( var_0 ) )
+        return;
 
-	if ( sMeansOfDeath == "MOD_SUICIDE" && sHitLoc == "none" && isDefined( self.throwingGrenade ) )
-		self.lastGrenadeSuicideTime = gettime();
+    if ( !isdefined( var_0.team ) )
+    {
+        handlesuicidedeath( var_2, var_3 );
+        return;
+    }
+
+    if ( level._id_26D9 && var_0.team != self.team || !level._id_26D9 )
+    {
+        if ( isdefined( level._id_2CC6 ) && isplayer( var_0 ) && var_0.team != "spectator" )
+            [[ level._id_2CC6 ]]( self, var_0, var_1 );
+    }
+}
+
+handlesuicidedeath( var_0, var_1 )
+{
+    self setcarddisplayslot( self, 7 );
+    self openmenu( "killedby_card_display" );
+    self thread [[ level.onxpevent ]]( "suicide" );
+    maps\mp\_utility::_id_26FB( "suicides", 1 );
+    self._id_2B6B = maps\mp\_utility::getpersstat( "suicides" );
+
+    if ( !maps\mp\_utility::matchmakinggame() )
+        maps\mp\_utility::incplayerstat( "suicides", 1 );
+
+    var_2 = maps\mp\gametypes\_tweakables::_id_270D( "game", "suicidepointloss" );
+    maps\mp\gametypes\_gamescore::_setplayerscore( self, maps\mp\gametypes\_gamescore::_getplayerscore( self ) - var_2 );
+
+    if ( var_0 == "MOD_SUICIDE" && var_1 == "none" && isdefined( self.throwinggrenade ) )
+        self._id_2B5A = gettime();
+
+    if ( isdefined( self.friendlydamage ) )
+        self iprintlnbold( &"MP_FRIENDLY_FIRE_WILL_NOT" );
+}
+
+_id_2CC8( var_0 )
+{
+    var_0 setcarddisplayslot( self, 8 );
+    var_0 openmenu( "youkilled_card_display" );
+    self setcarddisplayslot( var_0, 7 );
+    self openmenu( "killedby_card_display" );
+    var_0 thread [[ level.onxpevent ]]( "teamkill" );
+    var_0.pers["teamkills"] = var_0.pers["teamkills"] + 1.0;
+    var_0._id_2B5B++;
+
+    if ( maps\mp\gametypes\_tweakables::_id_270D( "team", "teamkillpointloss" ) )
+    {
+        var_1 = maps\mp\gametypes\_rank::getscoreinfovalue( "kill" );
+        maps\mp\gametypes\_gamescore::_setplayerscore( var_0, maps\mp\gametypes\_gamescore::_getplayerscore( var_0 ) - var_1 );
+    }
+
+    if ( level._id_2AFF < 0 )
+        return;
+
+    if ( level._id_2736 )
+    {
+        var_2 = 1;
+        var_0.pers["teamkills"] = var_0.pers["teamkills"] + level._id_2AFF;
+    }
+    else if ( var_0.pers["teamkills"] > 1 && maps\mp\_utility::gettimepassed() < level.graceperiod * 1000 + 8000 + var_0.pers["teamkills"] * 1000 )
+    {
+        var_2 = 1;
+        var_0.pers["teamkills"] = var_0.pers["teamkills"] + level._id_2AFF;
+    }
+    else
+        var_2 = var_0 maps\mp\gametypes\_playerlogic::teamkilldelay();
+
+    if ( var_2 > 0 )
+    {
+        var_0.pers["teamKillPunish"] = 1;
+        var_0 maps\mp\_utility::_suicide();
+    }
+}
+
+handlenormaldeath( var_0, var_1, var_2, var_3, var_4 )
+{
+    var_1 thread maps\mp\_events::_id_2A97( var_0, self, var_3, var_4 );
+    var_1 setcarddisplayslot( self, 8 );
+    var_1 openmenu( "youkilled_card_display" );
+    self setcarddisplayslot( var_1, 7 );
+    self openmenu( "killedby_card_display" );
+
+    if ( var_4 == "MOD_HEAD_SHOT" )
+    {
+        var_1 maps\mp\_utility::_id_26FB( "headshots", 1 );
+        var_1._id_2B6C = var_1 maps\mp\_utility::getpersstat( "headshots" );
+        var_1 maps\mp\_utility::incplayerstat( "headshots", 1 );
+
+        if ( isdefined( var_1.laststand ) )
+            var_5 = maps\mp\gametypes\_rank::getscoreinfovalue( "kill" ) * 2;
+        else
+            var_5 = undefined;
+
+        var_1 playlocalsound( "bullet_impact_headshot_2" );
+    }
+    else if ( isdefined( var_1.laststand ) )
+        var_5 = maps\mp\gametypes\_rank::getscoreinfovalue( "kill" ) * 2;
+    else
+        var_5 = undefined;
+
+    var_1 thread maps\mp\gametypes\_rank::_id_2AB3( "kill", var_5, var_3, var_4 );
+    var_1 maps\mp\_utility::_id_26FB( "kills", 1 );
+    var_1.kills = var_1 maps\mp\_utility::getpersstat( "kills" );
+    var_1 maps\mp\_utility::updatepersratio( "kdRatio", "kills", "deaths" );
+    var_1 maps\mp\gametypes\_persistence::_id_26D8( "round", "kills", var_1.kills );
+    var_1 maps\mp\_utility::incplayerstat( "kills", 1 );
+
+    if ( isflankkill( self, var_1 ) )
+    {
+        var_1 maps\mp\_utility::incplayerstat( "flankkills", 1 );
+        maps\mp\_utility::incplayerstat( "flankdeaths", 1 );
+    }
+
+    var_6 = var_1.pers["cur_kill_streak"];
+    self.pers["copyCatLoadout"] = undefined;
+
+    if ( maps\mp\_utility::_id_27AF( "specialty_copycat" ) )
+        self.pers["copyCatLoadout"] = var_1 maps\mp\gametypes\_class::cloneloadout();
+
+    if ( isalive( var_1 ) || var_1._id_2CCD == "support" )
+    {
+        if ( var_1 maps\mp\_utility::_id_2CCE( var_3 ) )
+        {
+            var_1 thread maps\mp\killstreaks\_killstreaks::giveadrenaline( "kill" );
+            var_1.pers["cur_kill_streak"]++;
+
+            if ( !maps\mp\_utility::_id_2829( var_3 ) )
+                var_1.pers["cur_kill_streak_for_nuke"]++;
+
+            var_7 = 25;
+
+            if ( var_1 maps\mp\_utility::_id_27AF( "specialty_hardline" ) )
+                var_7--;
+
+            if ( !maps\mp\_utility::_id_2829( var_3 ) && var_1.pers["cur_kill_streak_for_nuke"] == var_7 )
+            {
+                var_1 thread maps\mp\killstreaks\_killstreaks::givekillstreak( "nuke", 0, 1, var_1, 1 );
+                var_1 thread maps\mp\gametypes\_hud_message::killstreaksplashnotify( "nuke", var_7 );
+            }
+        }
+
+        var_1 maps\mp\_utility::_id_2AAA( "killstreak", var_1.pers["cur_kill_streak"] );
+
+        if ( var_1.pers["cur_kill_streak"] > var_1 maps\mp\_utility::getpersstat( "longestStreak" ) )
+            var_1 maps\mp\_utility::_id_2CCF( "longestStreak", var_1.pers["cur_kill_streak"] );
+    }
+
+    var_1.pers["cur_death_streak"] = 0;
+
+    if ( var_1.pers["cur_kill_streak"] > var_1 maps\mp\gametypes\_persistence::statgetchild( "round", "killStreak" ) )
+        var_1 maps\mp\gametypes\_persistence::_id_26D8( "round", "killStreak", var_1.pers["cur_kill_streak"] );
+
+    if ( var_1.pers["cur_kill_streak"] > var_1._id_2B59 )
+    {
+        var_1 maps\mp\gametypes\_persistence::_id_2CD1( "killStreak", var_1.pers["cur_kill_streak"] );
+        var_1._id_2B59 = var_1.pers["cur_kill_streak"];
+    }
+
+    maps\mp\gametypes\_gamescore::_id_26D3( "kill", var_1, self );
+    maps\mp\_skill::processkill( var_1, self );
+    var_8 = maps\mp\gametypes\_tweakables::_id_270D( "game", "deathpointloss" );
+    maps\mp\gametypes\_gamescore::_setplayerscore( self, maps\mp\gametypes\_gamescore::_getplayerscore( self ) - var_8 );
+
+    if ( isdefined( level._id_18CC ) && level._id_18CC == var_1 )
+        level notify( "ai_killed", self );
+
+    level notify( "player_got_killstreak_" + var_1.pers["cur_kill_streak"], var_1 );
+    var_1 notify( "got_killstreak", var_1.pers["cur_kill_streak"] );
+    var_1 notify( "killed_enemy" );
+
+    if ( isdefined( self._id_2C8B ) )
+    {
+        if ( self._id_2C8B != var_1 )
+            self._id_2C8B thread maps\mp\killstreaks\_remoteuav::remoteuav_processtaggedassist( self );
+
+        self._id_2C8B = undefined;
+    }
+
+    if ( isdefined( level._id_2CC6 ) && var_1.pers["team"] != "spectator" )
+        [[ level._id_2CC6 ]]( self, var_1, var_0 );
+
+    if ( !level._id_26D9 )
+    {
+        self.attackers = [];
+        return;
+    }
+
+    level thread maps\mp\gametypes\_battlechatter_mp::saylocalsounddelayed( var_1, "kill", 0.75 );
+
+    if ( isdefined( self.lastattackedshieldplayer ) && isdefined( self.lastattackedshieldtime ) && self.lastattackedshieldplayer != var_1 )
+    {
+        if ( gettime() - self.lastattackedshieldtime < 2500 )
+        {
+            self.lastattackedshieldplayer thread maps\mp\gametypes\_gamescore::_id_2700( self );
+
+            if ( self.lastattackedshieldplayer maps\mp\_utility::_id_27AF( "specialty_assists" ) )
+            {
+                self.lastattackedshieldplayer.pers["assistsToKill"]++;
+
+                if ( !( self.lastattackedshieldplayer.pers["assistsToKill"] % 2 ) )
+                {
+                    self.lastattackedshieldplayer maps\mp\gametypes\_missions::processchallenge( "ch_hardlineassists" );
+                    self.lastattackedshieldplayer maps\mp\killstreaks\_killstreaks::giveadrenaline( "kill" );
+                    self.lastattackedshieldplayer.pers["cur_kill_streak"]++;
+                }
+            }
+            else
+                self.lastattackedshieldplayer.pers["assistsToKill"] = 0;
+        }
+        else if ( isalive( self.lastattackedshieldplayer ) && gettime() - self.lastattackedshieldtime < 5000 )
+        {
+            var_9 = vectornormalize( anglestoforward( self.angles ) );
+            var_10 = vectornormalize( self.lastattackedshieldplayer.origin - self.origin );
+
+            if ( vectordot( var_10, var_9 ) > 0.925 )
+            {
+                self.lastattackedshieldplayer thread maps\mp\gametypes\_gamescore::_id_2700( self );
+
+                if ( self.lastattackedshieldplayer maps\mp\_utility::_id_27AF( "specialty_assists" ) )
+                {
+                    self.lastattackedshieldplayer.pers["assistsToKill"]++;
+
+                    if ( !( self.lastattackedshieldplayer.pers["assistsToKill"] % 2 ) )
+                    {
+                        self.lastattackedshieldplayer maps\mp\gametypes\_missions::processchallenge( "ch_hardlineassists" );
+                        self.lastattackedshieldplayer maps\mp\killstreaks\_killstreaks::giveadrenaline( "kill" );
+                        self.lastattackedshieldplayer.pers["cur_kill_streak"]++;
+                    }
+                }
+                else
+                    self.lastattackedshieldplayer.pers["assistsToKill"] = 0;
+            }
+        }
+    }
 
-	// suicide was caused by too many team kills
-	if ( isDefined( self.friendlydamage ) )
-		self iPrintLnBold( &"MP_FRIENDLY_FIRE_WILL_NOT" );
-}
+    if ( isdefined( self.attackers ) )
+    {
+        foreach ( var_12 in self.attackers )
+        {
+            if ( !isdefined( var_12 ) )
+                continue;
 
+            if ( var_12 == var_1 )
+                continue;
 
-handleFriendlyFireDeath( attacker )
-{
-	attacker SetCardDisplaySlot( self, 8 );
-	attacker openMenu( "youkilled_card_display" );
+            if ( self == var_12 )
+                continue;
 
-	self SetCardDisplaySlot( attacker, 7 );
-	self openMenu( "killedby_card_display" );
+            var_12 thread maps\mp\gametypes\_gamescore::_id_26F9( self );
 
-	attacker thread [[ level.onXPEvent ]]( "teamkill" );
-	attacker.pers[ "teamkills" ] += 1.0;
-
-	attacker.teamkillsThisRound++ ;
+            if ( var_12 maps\mp\_utility::_id_27AF( "specialty_assists" ) )
+            {
+                var_12.pers["assistsToKill"]++;
 
-	if ( maps\mp\gametypes\_tweakables::getTweakableValue( "team", "teamkillpointloss" ) )
-	{
-		scoreSub = maps\mp\gametypes\_rank::getScoreInfoValue( "kill" );
-		maps\mp\gametypes\_gamescore::_setPlayerScore( attacker, maps\mp\gametypes\_gamescore::_getPlayerScore( attacker ) - scoreSub );
-	}
-
- 	if ( level.maxAllowedTeamkills < 0 )
- 		return;
-
-	if ( level.inGracePeriod )
-	{
-		teamKillDelay = 1;
-		attacker.pers["teamkills"] += level.maxAllowedTeamkills;
-	}
-	else if ( attacker.pers[ "teamkills" ] > 1 && getTimePassed() < ( (level.gracePeriod * 1000) + 8000 + ( attacker.pers[ "teamkills" ] * 1000 ) ) )
-	{
-		teamKillDelay = 1;
-		attacker.pers["teamkills"] += level.maxAllowedTeamkills;
-	}
-	else
-	{
-		teamKillDelay = attacker maps\mp\gametypes\_playerlogic::TeamKillDelay();
-	}
+                if ( !( var_12.pers["assistsToKill"] % 2 ) )
+                {
+                    var_12 maps\mp\gametypes\_missions::processchallenge( "ch_hardlineassists" );
+                    var_12 maps\mp\killstreaks\_killstreaks::giveadrenaline( "kill" );
+                    var_12.pers["cur_kill_streak"]++;
 
-	if ( teamKillDelay > 0 )
-	{
-		attacker.pers["teamKillPunish"] = true;
-		attacker _suicide();
-	}
-}
-
-
-handleNormalDeath( lifeId, attacker, eInflictor, sWeapon, sMeansOfDeath )
-{
-	attacker thread maps\mp\_events::killedPlayer( lifeId, self, sWeapon, sMeansOfDeath );
+                    if ( !maps\mp\_utility::_id_2829( var_3 ) )
+                        var_12.pers["cur_kill_streak_for_nuke"]++;
 
-	//if ( attacker.pers["teamkills"] <= level.maxAllowedTeamkills )
-	//	attacker.pers["teamkills"] = max( attacker.pers["teamkills"] - 1, 0 );
+                    var_7 = 25;
 
-	attacker SetCardDisplaySlot( self, 8 );
-	attacker openMenu( "youkilled_card_display" );
+                    if ( var_12 maps\mp\_utility::_id_27AF( "specialty_hardline" ) )
+                        var_7--;
 
-	self SetCardDisplaySlot( attacker, 7 );
-	self openMenu( "killedby_card_display" );
-
-	if ( sMeansOfDeath == "MOD_HEAD_SHOT" )
-	{
-		attacker incPersStat( "headshots", 1 );
-		attacker.headshots = attacker getPersStat( "headshots" );
-		attacker incPlayerStat( "headshots", 1 );
-
-		if ( isDefined( attacker.lastStand ) )
-			value = maps\mp\gametypes\_rank::getScoreInfoValue( "kill" ) * 2;
-		else
-			value = undefined;
-
-		attacker playLocalSound( "bullet_impact_headshot_2" );
-	}
-	else
-	{
-		if ( isDefined( attacker.lastStand ) )
-			value = maps\mp\gametypes\_rank::getScoreInfoValue( "kill" ) * 2;
-		else
-			value = undefined;
-	}
-
-	attacker thread maps\mp\gametypes\_rank::giveRankXP( "kill", value, sWeapon, sMeansOfDeath );
-
-	attacker incPersStat( "kills", 1 );
-	attacker.kills = attacker getPersStat( "kills" );
-	attacker updatePersRatio( "kdRatio", "kills", "deaths" );
-	attacker maps\mp\gametypes\_persistence::statSetChild( "round", "kills", attacker.kills );
-	attacker incPlayerStat( "kills", 1 );
-
-	if ( isFlankKill( self, attacker ) )
-	{
-		attacker incPlayerStat( "flankkills", 1 );
-
-		self incPlayerStat( "flankdeaths", 1 );
-	}
-	
-	lastKillStreak = attacker.pers["cur_kill_streak"];
-
-	self.pers["copyCatLoadout"] = undefined;
-
-	if ( self _hasPerk( "specialty_copycat" ) )
-		self.pers["copyCatLoadout"] = attacker maps\mp\gametypes\_class::cloneLoadout();
-	
-	if ( isAlive( attacker ) || attacker.streakType == "support" )
-	{
-		if ( attacker killShouldAddToKillstreak( sWeapon ) )
-		{
-			// NOTE: added threading to the giveAdrenaline() call because it could block the killcam from playing for a killed player
-			//	this was happening if you earned a remote mortar and had one more kill to get something like the remote tank, and earned it while in the remote mortar
-			//	there's a isChangingWeapon() loop that blocks since we're in the remote mortar not changing weapons when given the new killstreak
-			attacker thread maps\mp\killstreaks\_killstreaks::giveAdrenaline( "kill" );
-			attacker.pers["cur_kill_streak"]++;
-
-			// at a certain number of kills we'll give you a nuke, but not from killstreak kills
-			if( !isKillstreakWeapon( sWeapon ) )
-				attacker.pers["cur_kill_streak_for_nuke"]++;
-
-			numKills = NUM_KILLS_GIVE_NUKE;
-			if( attacker _hasPerk( "specialty_hardline" ) )
-				numKills--;
-
-			if( !isKillstreakWeapon( sWeapon ) && attacker.pers["cur_kill_streak_for_nuke"] == numKills )
-			{
-				attacker thread maps\mp\killstreaks\_killstreaks::giveKillstreak( "nuke", false, true, attacker, true );
-				attacker thread maps\mp\gametypes\_hud_message::killstreakSplashNotify( "nuke", numKills );
-			}
-		}
-
-		attacker setPlayerStatIfGreater( "killstreak", attacker.pers["cur_kill_streak"] );
-
-		if ( attacker.pers["cur_kill_streak"] > attacker getPersStat( "longestStreak" ) )
-			attacker setPersStat( "longestStreak", attacker.pers["cur_kill_streak"] );
-	}
-
-	attacker.pers["cur_death_streak"] = 0;
-
-	if ( attacker.pers["cur_kill_streak"] > attacker maps\mp\gametypes\_persistence::statGetChild( "round", "killStreak" ) )
-	{
-		attacker maps\mp\gametypes\_persistence::statSetChild( "round", "killStreak", attacker.pers["cur_kill_streak"] );
-	}
-
-	if ( attacker.pers["cur_kill_streak"] > attacker.kill_streak )
-	{
-		attacker maps\mp\gametypes\_persistence::statSet( "killStreak", attacker.pers["cur_kill_streak"] );
-		attacker.kill_streak = attacker.pers["cur_kill_streak"];
-	}
-
-	maps\mp\gametypes\_gamescore::givePlayerScore( "kill", attacker, self );
-	maps\mp\_skill::processKill( attacker, self );
-
-	scoreSub = maps\mp\gametypes\_tweakables::getTweakableValue( "game", "deathpointloss" );
-	maps\mp\gametypes\_gamescore::_setPlayerScore( self, maps\mp\gametypes\_gamescore::_getPlayerScore( self ) - scoreSub );
-
-	if ( isDefined( level.ac130player ) && level.ac130player == attacker )
-		level notify( "ai_killed", self );
-
-	//if ( lastKillStreak != attacker.pers["cur_kill_streak"] )
-	level notify ( "player_got_killstreak_" + attacker.pers["cur_kill_streak"], attacker );
-	attacker notify( "got_killstreak" , attacker.pers["cur_kill_streak"] );
-
-	attacker notify ( "killed_enemy" );
-	
-	//	assists for marking player with remote uav (allow in FFA)
-	if ( isDefined( self.UAVRemoteMarkedBy ) )
-	{
-		if ( self.UAVRemoteMarkedBy != attacker )
-			self.UAVRemoteMarkedBy thread maps\mp\killstreaks\_remoteuav::remoteUAV_processTaggedAssist( self );
-		self.UAVRemoteMarkedBy = undefined;
-	}	
-
-	if ( isDefined( level.onNormalDeath ) && attacker.pers[ "team" ] != "spectator" )
-		[[ level.onNormalDeath ]]( self, attacker, lifeId );
-
-	if ( !level.teamBased )
-	{
-		self.attackers = [];
-		return;
-	}
-
-	level thread maps\mp\gametypes\_battlechatter_mp::sayLocalSoundDelayed( attacker, "kill", 0.75 );	
-	
-	if ( isDefined( self.lastAttackedShieldPlayer ) && isDefined( self.lastAttackedShieldTime ) && self.lastAttackedShieldPlayer != attacker )
-	{
-		if ( getTime() - self.lastAttackedShieldTime < 2500 )
-		{
-			self.lastAttackedShieldPlayer thread maps\mp\gametypes\_gamescore::processShieldAssist( self );
-			
-			// if you are using the assists perk, then every assist is a kill towards a killstreak
-			if( self.lastAttackedShieldPlayer _hasPerk( "specialty_assists" ) )
-			{
-				self.lastAttackedShieldPlayer.pers["assistsToKill"]++;
-
-				if( !( self.lastAttackedShieldPlayer.pers["assistsToKill"] % 2 ) )
-				{
-					self.lastAttackedShieldPlayer maps\mp\gametypes\_missions::processChallenge( "ch_hardlineassists" );
-					self.lastAttackedShieldPlayer maps\mp\killstreaks\_killstreaks::giveAdrenaline( "kill" );
-					self.lastAttackedShieldPlayer.pers["cur_kill_streak"]++;
-				}
-			}
-			else
-			{
-				self.lastAttackedShieldPlayer.pers["assistsToKill"] = 0;
-			}
-		}
-		else if ( isAlive( self.lastAttackedShieldPlayer ) && getTime() - self.lastAttackedShieldTime < 5000 )
-		{
-			forwardVec = vectorNormalize( anglesToForward( self.angles ) );
-			shieldVec = vectorNormalize( self.lastAttackedShieldPlayer.origin - self.origin );
-		
-			if ( vectorDot( shieldVec, forwardVec ) > 0.925 )
-			{
-				self.lastAttackedShieldPlayer thread maps\mp\gametypes\_gamescore::processShieldAssist( self );
-				
-				// if you are using the assists perk, then every assist is a kill towards a killstreak
-				if( self.lastAttackedShieldPlayer _hasPerk( "specialty_assists" ) )
-				{
-					self.lastAttackedShieldPlayer.pers["assistsToKill"]++;
-
-					if( !( self.lastAttackedShieldPlayer.pers["assistsToKill"] % 2 ) )
-					{
-						self.lastAttackedShieldPlayer maps\mp\gametypes\_missions::processChallenge( "ch_hardlineassists" );
-						self.lastAttackedShieldPlayer maps\mp\killstreaks\_killstreaks::giveAdrenaline( "kill" );
-						self.lastAttackedShieldPlayer.pers["cur_kill_streak"]++;
-					}
-				}
-				else
-				{
-					self.lastAttackedShieldPlayer.pers["assistsToKill"] = 0;
-				}
-			}
-		}
-	}	
-
-	//	regular assists
-	if ( isDefined( self.attackers ) )
-	{
-		foreach ( player in self.attackers )
-		{
-			if ( !isDefined( player ) )
-				continue;
-
-			if ( player == attacker )
-				continue;
-
-			player thread maps\mp\gametypes\_gamescore::processAssist( self );
-
-			// if you are using the assists perk, then every assist is a kill towards a killstreak
-			if( player _hasPerk( "specialty_assists" ) )
-			{
-				player.pers["assistsToKill"]++;
-
-				if( !( player.pers["assistsToKill"] % 2 ) )
-				{
-					player maps\mp\gametypes\_missions::processChallenge( "ch_hardlineassists" );
-					player maps\mp\killstreaks\_killstreaks::giveAdrenaline( "kill" );
-					player.pers["cur_kill_streak"]++;
-
-					// at a certain number of kills in a streak we'll give you a nuke
-					numKills = NUM_KILLS_GIVE_NUKE;
-					if( player _hasPerk( "specialty_hardline" ) )
-						numKills--;
-
-					if( player.pers["cur_kill_streak"] == numKills )
-					{
-						player thread maps\mp\killstreaks\_killstreaks::giveKillstreak( "nuke", false, true, player, true );
-						player thread maps\mp\gametypes\_hud_message::killstreakSplashNotify( "nuke", numKills );
-					}
-				}
-			}
-			else
-			{
-				player.pers["assistsToKill"] = 0;
-			}
-		}
-		self.attackers = [];
-	}
-}
-
-isPlayerWeapon( weaponName )
-{
-	if ( weaponClass( weaponName ) == "non-player" )
-		return false;
-		
-	if ( weaponClass( weaponName ) == "turret" )
-		return false;
-
-	if ( weaponInventoryType( weaponName ) == "primary" || weaponInventoryType( weaponName ) == "altmode" )
-		return true;
-		
-	return false;
-}
-
-Callback_PlayerKilled( eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, deathAnimDuration )
-{
-	PlayerKilled_internal( eInflictor, attacker, self, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, deathAnimDuration, false );
-}
-
-
-QueueShieldForRemoval( shield )
-{
-	MY_MAX_SHIELDS_AT_A_TIME = 5;
-
-	if ( !isDefined( level.shieldTrashArray ) )
-		level.shieldTrashArray = [];
-
-	if ( level.shieldTrashArray.size >= MY_MAX_SHIELDS_AT_A_TIME )
-	{
-		idxMax = (level.shieldTrashArray.size - 1);
-		level.shieldTrashArray[0] delete();
-		for ( idx = 0; idx < idxMax; idx++ )
-			level.shieldTrashArray[idx] = level.shieldTrashArray[idx + 1];
-		level.shieldTrashArray[idxMax] = undefined;
-	}
-
-	level.shieldTrashArray[level.shieldTrashArray.size] = shield;
-}
-
-
-LaunchShield( damage, meansOfDeath )
-{
-	shieldModel = "weapon_riot_shield_mp";
-
-	self DetachShieldModel( shieldModel, "tag_weapon_left" );
-	self.hasRiotShield = false;
-	self.hasRiotShieldEquipped = false;
-}
-
-
-PlayerKilled_internal( eInflictor, attacker, victim, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, deathAnimDuration, isFauxDeath )
-{
-	prof_begin( "PlayerKilled" );
-	//prof_begin( " PlayerKilled_1" );
-
-	victim endon( "spawned" );
-	victim notify( "killed_player" );
-
-	assert( victim.sessionteam != "spectator" );
-
-	if ( isDefined( attacker ) )
-		attacker.assistedSuicide = undefined;
-
-	if ( !isDefined( victim.idFlags ) )
-	{
-		if ( sMeansOfDeath == "MOD_SUICIDE" )
-			victim.idFlags = 0;
-		else if ( sMeansOfDeath == "MOD_GRENADE" && isSubstr( sWeapon, "frag_grenade" ) && iDamage == 100000 )
-			victim.idFlags = 0;
-		else if ( sWeapon == "nuke_mp" )
-			victim.idFlags = 0;
-		else if ( level.friendlyfire >= 2)
-			victim.idFlags = 0;
-		else
-			assertEx( 0, "Victims ID flags not set, but means of death was gr or nuke: " + sMeansOfDeath  );
-	}
-
-	if ( victim.hasRiotShieldEquipped )
-		victim LaunchShield( iDamage, sMeansofDeath );
-
-	//victim thread checkForceBleedOut();
-
-	if ( !isFauxDeath )
-	{
-		if ( isDefined( victim.endGame ) )
-		{
-			if ( IsDefined( level.nukeDetonated ) )
-				self VisionSetNakedForPlayer( level.nukeVisionSet, 2 );
-			else
-				self VisionSetNakedForPlayer( "", 2 ); // go to default visionset
-		}
-		else
-		{
-			if ( IsDefined( level.nukeDetonated ) )
-				self VisionSetNakedForPlayer( level.nukeVisionSet, 0 );
-			else
-				self VisionSetNakedForPlayer( "", 0 ); // go to default visionset
-			victim ThermalVisionOff();
-		}
-	}
-	else
-	{
-		victim.fauxDead = true;
-		self notify ( "death" );
-	}
-
-	if ( game[ "state" ] == "postgame" )
-	{
-		//prof_end( " PlayerKilled_1" );
-		prof_end( "PlayerKilled" );
-		return;
-	}
-
-	// replace params with last stand info
-	deathTimeOffset = 0;
-
-	if ( !isPlayer( eInflictor ) && isDefined( eInflictor.primaryWeapon ) )
-	{
-		sPrimaryWeapon = eInflictor.primaryWeapon;
-	}
-	else if ( isDefined( attacker ) && isPlayer( attacker ) && attacker getCurrentPrimaryWeapon() != "none" )
-	{
-		sPrimaryWeapon = attacker getCurrentPrimaryWeapon();
-	}
-	else//getCurrentPrimaryWeapon() will return none if the player is: ladder, grenade, killstreak placment, etc...
-	{
-		if ( isSubStr( sWeapon, "alt_" ) )
-		{
-			sPrimaryWeapon = GetSubStr( sWeapon, 4, sWeapon.size );
-		}
-		else//killstreak weapon or offhand
-		{
-			sPrimaryWeapon = undefined;
-		}
-	}
-		
-	if ( isdefined( victim.useLastStandParams ) || ( isDefined( victim.lastStandParams ) && sMeansOfDeath == "MOD_SUICIDE" ) )
-	{
-		victim ensureLastStandParamsValidity();
-		victim.useLastStandParams = undefined;
-
-		assert( isdefined( victim.lastStandParams ) );
-
-		eInflictor = victim.lastStandParams.eInflictor;
-		attacker = victim.lastStandParams.attacker;
-		iDamage = victim.lastStandParams.iDamage;
-		sMeansOfDeath = victim.lastStandParams.sMeansOfDeath;
-		sWeapon = victim.lastStandParams.sWeapon;
-		sPrimaryWeapon = victim.lastStandParams.sPrimaryWeapon;
-		vDir = victim.lastStandParams.vDir;
-		sHitLoc = victim.lastStandParams.sHitLoc;
-
-		deathTimeOffset = ( gettime() - victim.lastStandParams.lastStandStartTime ) / 1000;
-		victim.lastStandParams = undefined;
-	}
-
-	//prof_end( " PlayerKilled_1" );
-	//prof_begin( " PlayerKilled_2" );
-
-	//used for endgame perk and assisted suicide.
-	if ( (!isDefined( attacker ) || attacker.classname == "trigger_hurt" || attacker.classname == "worldspawn" || attacker == victim ) && isDefined( self.attackers )  )
-	{
-		bestPlayer = undefined;
-
-		foreach ( player in self.attackers )
-		{
-			if ( !isDefined( player ) )
-				continue;
-
-			if (! isDefined( victim.attackerData[ player.guid ].damage ) )
-				continue;
-
-			if ( player == victim || (level.teamBased && player.team == victim.team ) )
-				continue;
-
-			if ( victim.attackerData[ player.guid ].lasttimedamaged + 2500 < getTime() && ( attacker != victim && ( isDefined(victim.lastStand) && victim.lastStand ) ) )
-				continue;			
-
-			if ( victim.attackerData[ player.guid ].damage > 1 && ! isDefined( bestPlayer ) )
-				bestPlayer = player;
-			else if ( isDefined( bestPlayer ) && victim.attackerData[ player.guid ].damage > victim.attackerData[ bestPlayer.guid ].damage )
-				bestPlayer = player;		
-		}
-
-		if ( isDefined( bestPlayer ) )
-		{
-			attacker = bestPlayer;
-			attacker.assistedSuicide = true;
-			sWeapon = victim.attackerData[ bestPlayer.guid ].weapon; 
-			vDir = victim.attackerData[ bestPlayer.guid ].vDir;
-			sHitLoc = victim.attackerData[ bestPlayer.guid ].sHitLoc;
-			psOffsetTime = victim.attackerData[ bestPlayer.guid ].psOffsetTime;
-			sMeansOfDeath = victim.attackerData[ bestPlayer.guid ].sMeansOfDeath;
-			iDamage = victim.attackerData[ bestPlayer.guid ].damage;
-			sPrimaryWeapon = victim.attackerData[ bestPlayer.guid ].sPrimaryWeapon;
-			eInflictor = attacker;
-		}
-	}
-	else
-	{
-		if ( isDefined( attacker ) )
-			attacker.assistedSuicide = undefined;	
-	}
-
-	// override MOD
-	if ( isHeadShot( sWeapon, sHitLoc, sMeansOfDeath, attacker ) )
-		sMeansOfDeath = "MOD_HEAD_SHOT";
-	else if ( sMeansOfDeath != "MOD_MELEE" && !isDefined( victim.nuked ) )
-		victim playDeathSound();
-
-	friendlyFire = isFriendlyFire( victim, attacker );
-
-	if ( isDefined( attacker ) )
-	{
-		// override attacker if it's a vehicle	
-		if ( attacker.code_classname == "script_vehicle" && isDefined( attacker.owner ) )
-		{
-			attacker = attacker.owner;
-		}
-
-		// override attacker if it's a sentry	
-		if ( attacker.code_classname == "misc_turret" && isDefined( attacker.owner ) )
-		{
-			if ( isDefined( attacker.vehicle ) )
-				attacker.vehicle notify( "killedPlayer", victim );
-
-			attacker = attacker.owner;
-		}
-
-		// override attacker if it's a crate	
-		if ( attacker.code_classname == "script_model" && isDefined( attacker.owner ) )
-		{
-			attacker = attacker.owner;
-
-			if ( !isFriendlyFire( victim, attacker ) && attacker != victim )
-				attacker notify( "crushed_enemy" );
-		}
-	}
-
-	//prof_end( " PlayerKilled_2" );
-	//prof_begin( " PlayerKilled_3" );
-
-	//prof_begin( " PlayerKilled_3_drop" );
-	// drop weapons from killed player
-	victim maps\mp\gametypes\_weapons::dropScavengerForDeath( attacker );	// must be done before dropWeaponForDeath, since we use some weapon information
-	victim maps\mp\gametypes\_weapons::dropWeaponForDeath( attacker );
-	//prof_end( " PlayerKilled_3_drop" );
-
-	if ( !isFauxDeath )
-	{
-		victim.sessionstate = "dead";
-		victim.statusicon = "hud_status_dead";
-	}
-
-	// UTS update aliveCount
-	victim maps\mp\gametypes\_playerlogic::removeFromAliveCount();
-
-	if ( !isDefined( victim.switching_teams ) )
-	{
-		// update our various stats
-		victim incPersStat( "deaths", 1 );
-		victim.deaths = victim getPersStat( "deaths" );
-		victim updatePersRatio( "kdRatio", "kills", "deaths" );
-		victim maps\mp\gametypes\_persistence::statSetChild( "round", "deaths", victim.deaths );
-		victim incPlayerStat( "deaths", 1 );
-	}
-
-	if ( isDefined( attacker ) && isPlayer(attacker) )
-		attacker checkKillSteal( victim );
-
-	// obituary
-	obituary( victim, attacker, sWeapon, sMeansOfDeath );
-
-	doKillcam = false;
-
-	lifeId = getNextLifeId();
-
-	victim logPrintPlayerDeath( lifeId, attacker, iDamage, sMeansOfDeath, sWeapon, sPrimaryWeapon, sHitLoc );
-	victim maps\mp\_matchdata::logPlayerLife( lifeId );
-	victim maps\mp\_matchdata::logPlayerDeath( lifeId, attacker, iDamage, sMeansOfDeath, sWeapon, sPrimaryWeapon, sHitLoc );
-
-	if ( (sMeansOfDeath == "MOD_MELEE") )
-	{
-		if ( IsSubStr( sWeapon, "riotshield" ) )
-		{
-			attacker incPlayerStat( "shieldkills", 1 );
-
-			if ( !matchMakingGame() )
-				victim incPlayerStat( "shielddeaths", 1 );
-		}
-		else
-			attacker incPlayerStat( "knifekills", 1 );
-	}
-
-	//prof_end( " PlayerKilled_3" );
-	//prof_begin( " PlayerKilled_4" );
-
-	if ( victim isSwitchingTeams() )
-	{
-		handleTeamChangeDeath();
-	}
-	else if ( !isPlayer( attacker ) || (isPlayer( attacker ) && sMeansOfDeath == "MOD_FALLING") )
-	{
-		handleWorldDeath( attacker, lifeId, sMeansOfDeath, sHitLoc );
-	}
-	else if ( attacker == victim )
-	{
-		handleSuicideDeath( sMeansOfDeath, sHitLoc );
-	}
-	else if ( friendlyFire )
-	{
-		if ( !isDefined( victim.nuked ) )
-		{
-			handleFriendlyFireDeath( attacker );
-		}
-	}
-	else
-	{
-		if ( sMeansOfDeath == "MOD_GRENADE" && eInflictor == attacker )
-			addAttacker( victim, attacker, eInflictor, sWeapon, iDamage, (0,0,0), vDir, sHitLoc, psOffsetTime, sMeansOfDeath );
-
-		doKillcam = true;
-		handleNormalDeath( lifeId, attacker, eInflictor, sWeapon, sMeansOfDeath );
-		victim thread maps\mp\gametypes\_missions::playerKilled( eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, sPrimaryWeapon, sHitLoc, attacker.modifiers );
-
-		victim.pers["cur_death_streak"]++;
-
-		if ( !getGametypeNumLives() && !matchMakingGame() )
-			victim setPlayerStatIfGreater( "deathstreak", victim.pers["cur_death_streak"] );
-
-		// team splash if juggernaut was killed
-		if( IsPlayer( attacker ) && victim isJuggernaut() )
-		{
-			attacker thread teamPlayerCardSplash( "callout_killed_juggernaut", attacker );
-		}
-	}
-	
-	// Don't increment weapon stats for team kills or deaths
-	wasInLastStand = false;
-	lastWeaponBeforeDroppingIntoLastStand = undefined;
-	if ( isDefined( self.previousPrimary ) )
-	{
-		wasInLastStand = true;
-		lastWeaponBeforeDroppingIntoLastStand = self.previousPrimary;
-	}
-	
-	if ( isPlayer( attacker ) && attacker != self && ( !level.teamBased || ( level.teamBased && self.team != attacker.team ) ) )
-	{
-		self thread  maps\mp\gametypes\_gamelogic::trackLeaderBoardDeathStats( sWeapon, sMeansOfDeath ); 
-
-		if ( wasInLastStand && isDefined( lastWeaponBeforeDroppingIntoLastStand ) ) 
-			weaponName = lastWeaponBeforeDroppingIntoLastStand;
-		else
-			weaponName = self.lastdroppableweapon;
-
-		if ( isDefined( weaponName ) && ( isSubStr( weaponName, "gl_" ) || isSubStr( weaponName, "mk_" ) || isSubStr( weaponName, "ft_" ) ) )
-			weaponName = self.currentWeapon;
-
-		attacker thread  maps\mp\gametypes\_gamelogic::trackAttackerLeaderBoardDeathStats( sWeapon, sMeansOfDeath ); 
-	}
-
-	//prof_end( " PlayerKilled_4" );
-	//prof_begin( " PlayerKilled_5" );
-
-	// clear any per life variables
-	victim resetPlayerVariables();
-	victim.lastAttacker = attacker;
-	victim.lastDeathPos = victim.origin;
-	victim.deathTime = getTime();
-	victim.wantSafeSpawn = false;
-	victim.revived = false;
-	victim.sameShotDamage = 0;
-
-	if( maps\mp\killstreaks\_killstreaks::streakTypeResetsOnDeath( victim.streakType ) )
-		victim maps\mp\killstreaks\_killstreaks::resetAdrenaline();
-
-	if ( isFauxDeath )
-	{
-		doKillcam = false;
-		deathAnimDuration = (victim PlayerForceDeathAnim( eInflictor, sMeansOfDeath, sWeapon, sHitLoc, vDir ));
-	}
-
-	victim.body = victim clonePlayer( deathAnimDuration );
-
-	if ( isFauxDeath )
-		victim PlayerHide();
-
-	if ( victim isOnLadder() || victim isMantling() || !victim isOnGround() || isDefined( victim.nuked ) )
-		victim.body startRagDoll();
-
-	if ( !isDefined( victim.switching_teams ) )
-		thread maps\mp\gametypes\_deathicons::addDeathicon( victim.body, victim, victim.team, 5.0 );
-
-	thread delayStartRagdoll( victim.body, sHitLoc, vDir, sWeapon, eInflictor, sMeansOfDeath );
-
-	// allow per gametype death handling	
-	victim thread [[ level.onPlayerKilled ]]( eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, deathAnimDuration, lifeId );
-
-	if ( isPlayer( attacker ) )
-		attackerNum = attacker getEntityNumber();
-	else
-		attackerNum = -1;
-	killcamentity = victim getKillcamEntity( attacker, eInflictor, sWeapon );
-	killcamentityindex = -1;
-	killcamentitystarttime = 0;
-
-	if ( isDefined( killcamentity ) )
-	{
-		killcamentityindex = killcamentity getEntityNumber();// must do this before any waiting lest the entity be deleted
-		killcamentitystarttime = killcamentity.birthtime;
-		if ( !isdefined( killcamentitystarttime ) )
-			killcamentitystarttime = 0;
-	}
-	
-	if ( getDvarInt( "scr_forcekillcam" ) != 0 )
-		doKillcam = true;
-	
-	if ( sMeansOfDeath != "MOD_SUICIDE" && !( !isDefined( attacker ) || attacker.classname == "trigger_hurt" || attacker.classname == "worldspawn" || attacker == victim ) )
-	{
-		recordFinalKillCam( 5.0, victim, attacker, attackerNum, killcamentityindex, killcamentitystarttime, sWeapon, deathTimeOffset, psOffsetTime );
-	}
-
-	victim SetPlayerData( "killCamHowKilled", 0 );
-	switch( sMeansOfDeath )
-	{
-	case "MOD_HEAD_SHOT":
-		victim SetPlayerData( "killCamHowKilled", 1 );
-		break;
-		
-	default:
-		break;
-	}
-
-	if ( !isFauxDeath )
-	{
-		if ( !level.showingFinalKillcam && !level.killcam && doKillcam )
-		{
-			if ( victim _hasPerk( "specialty_copycat" ) && isDefined( victim.pers["copyCatLoadout"] ) )
-			{
-				victim thread maps\mp\gametypes\_killcam::waitDeathCopyCatButton( attacker );
-				wait ( 1.0 );
-			}
-		}
-
-		// let the player watch themselves die
-		wait( 0.25 );
-		victim thread maps\mp\gametypes\_killcam::cancelKillCamOnUse();
-		wait( 0.25 );
-
-		self.respawnTimerStartTime = gettime() + 1000;
-		timeUntilSpawn = maps\mp\gametypes\_playerlogic::TimeUntilSpawn( true );
-		if ( timeUntilSpawn < 1 )
-			timeUntilSpawn = 1;
-		victim thread maps\mp\gametypes\_playerlogic::predictAboutToSpawnPlayerOverTime( timeUntilSpawn );
-
-		wait( 1.0 );
-		victim notify( "death_delay_finished" );
-	}
-
-	postDeathDelay = ( getTime() - victim.deathTime ) / 1000;
-	self.respawnTimerStartTime = gettime();
-
-	if ( !(isDefined( victim.cancelKillcam) && victim.cancelKillcam) && doKillcam && level.killcam && game[ "state" ] == "playing" && !victim isUsingRemote() && !level.showingFinalKillcam )
-	{
-		livesLeft = !( getGametypeNumLives() && !victim.pers[ "lives" ] );
-		timeUntilSpawn = maps\mp\gametypes\_playerlogic::TimeUntilSpawn( true );
-		willRespawnImmediately = livesLeft && ( timeUntilSpawn <= 0 );
-
-		if ( !livesLeft ) 
-		{
-			timeUntilSpawn = -1;
-			level notify( "player_eliminated", victim );
-		}
-
-		victim maps\mp\gametypes\_killcam::killcam( attackerNum, killcamentityindex, killcamentitystarttime, sWeapon, postDeathDelay + deathTimeOffset, psOffsetTime, timeUntilSpawn, maps\mp\gametypes\_gamelogic::timeUntilRoundEnd(), attacker, victim );
-	}
-
-	//prof_end( " PlayerKilled_6" );
-	//prof_begin( " PlayerKilled_7" );
-
-	//self openMenu( "killedby_card_hide" );
-
-	if ( game[ "state" ] != "playing" )
-	{
-		if ( !level.showingFinalKillcam )
-		{
-			victim.sessionstate = "dead";
-			victim ClearKillcamState();
-		}
-
-		//prof_end( " PlayerKilled_7" );
-		prof_end( "PlayerKilled" );
-		return;
-	}
-
-	// class may be undefined if we have changed teams
-	if ( isValidClass( victim.class ) )
-	{
-		victim thread maps\mp\gametypes\_playerlogic::spawnClient();
-	}
-
-	//prof_end( " PlayerKilled_7" );
-	prof_end( "PlayerKilled" );
-}
-
-checkForceBleedout()
-{
-	if ( level.dieHardMode != 1 )
-		return false;
-	
-	if ( !getGametypeNumLives() )
-		return false;
-	
-	if ( level.livesCount[self.team] > 0 )
-		return false;
-	
-	foreach ( player in level.players )
-	{
-		if ( !isAlive( player ) )
-			continue;
-			
-		if ( player.team != self.team )
-			continue;
-			
-		if ( player == self )
-			continue;
-		
-		if ( !player.inLastStand )
-			return false;
-	}
-	
-	foreach ( player in level.players )
-	{
-		if ( !isAlive( player ) )
-			continue;
-		
-		if ( player.team != self.team )
-			continue;
-		
-		if ( player.inLastStand && player != self )
-			player lastStandBleedOut(false);		
-	}
-	
-	return true;					
-}
-
-checkKillSteal( vic )
-{
-	if ( matchMakingGame() )
-		return;
-	
-	greatestDamage = 0;
-	greatestAttacker = undefined;
-	
-	if ( isDefined( vic.attackerdata ) && vic.attackerdata.size > 1 )	
-	{
-		foreach ( attacker in vic.attackerdata )
-		{
-			if ( attacker.damage > greatestDamage )
-			{
-				greatestDamage = attacker.damage;
-				greatestAttacker = attacker.attackerEnt;	
-			}
-		}
-		
-		if ( isDefined( greatestAttacker ) && greatestAttacker != self )
-			self incPlayerStat( "killsteals", 1 );
-	}
-}
-
-initFinalKillCam()
-{
-	level.finalKillCam_delay					= [];
-	level.finalKillCam_victim					= [];
-	level.finalKillCam_attacker					= [];
-	level.finalKillCam_attackerNum				= [];
-	level.finalKillCam_killCamEntityIndex		= [];
-	level.finalKillCam_killCamEntityStartTime	= [];
-	level.finalKillCam_sWeapon					= [];
-	level.finalKillCam_deathTimeOffset			= [];
-	level.finalKillCam_psOffsetTime				= [];
-	level.finalKillCam_timeRecorded				= [];
-	level.finalKillCam_timeGameEnded			= [];
-
-	level.finalKillCam_delay[ "axis" ]					= undefined;
-	level.finalKillCam_victim[ "axis" ]					= undefined;
-	level.finalKillCam_attacker[ "axis" ]				= undefined;
-	level.finalKillCam_attackerNum[ "axis" ]			= undefined;
-	level.finalKillCam_killCamEntityIndex[ "axis" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "axis" ]	= undefined;
-	level.finalKillCam_sWeapon[ "axis" ]				= undefined;
-	level.finalKillCam_deathTimeOffset[ "axis" ]		= undefined;
-	level.finalKillCam_psOffsetTime[ "axis" ]			= undefined;
-	level.finalKillCam_timeRecorded[ "axis" ]			= undefined;
-	level.finalKillCam_timeGameEnded[ "axis" ]			= undefined;
-
-	level.finalKillCam_delay[ "allies" ]					= undefined;
-	level.finalKillCam_victim[ "allies" ]					= undefined;
-	level.finalKillCam_attacker[ "allies" ]					= undefined;
-	level.finalKillCam_attackerNum[ "allies" ]				= undefined;
-	level.finalKillCam_killCamEntityIndex[ "allies" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "allies" ]	= undefined;
-	level.finalKillCam_sWeapon[ "allies" ]					= undefined;
-	level.finalKillCam_deathTimeOffset[ "allies" ]			= undefined;
-	level.finalKillCam_psOffsetTime[ "allies" ]				= undefined;
-	level.finalKillCam_timeRecorded[ "allies" ]				= undefined;
-	level.finalKillCam_timeGameEnded[ "allies" ]			= undefined;
-
-	level.finalKillCam_delay[ "none" ]					= undefined;
-	level.finalKillCam_victim[ "none" ]					= undefined;
-	level.finalKillCam_attacker[ "none" ]				= undefined;
-	level.finalKillCam_attackerNum[ "none" ]			= undefined;
-	level.finalKillCam_killCamEntityIndex[ "none" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "none" ]	= undefined;
-	level.finalKillCam_sWeapon[ "none" ]				= undefined;
-	level.finalKillCam_deathTimeOffset[ "none" ]		= undefined;
-	level.finalKillCam_psOffsetTime[ "none" ]			= undefined;
-	level.finalKillCam_timeRecorded[ "none" ]			= undefined;
-	level.finalKillCam_timeGameEnded[ "none" ]			= undefined;
-
-	level.finalKillCam_winner = undefined;
-}
-
-recordFinalKillCam( delay, victim, attacker, attackerNum, killCamEntityIndex, killCamEntityStartTime, sWeapon, deathTimeOffset, psOffsetTime )
-{
-	// save this kill as the final kill cam so we can play it back when the match ends
-	// we want to save each team seperately so we can show the winning team's kill when applicable
-	if( level.teambased && IsDefined( attacker.team ) )
-	{
-		level.finalKillCam_delay[ attacker.team ]					= delay;
-		level.finalKillCam_victim[ attacker.team ]					= victim;
-		level.finalKillCam_attacker[ attacker.team ]				= attacker;
-		level.finalKillCam_attackerNum[ attacker.team ]				= attackerNum;
-		level.finalKillCam_killCamEntityIndex[ attacker.team ]		= killCamEntityIndex;
-		level.finalKillCam_killCamEntityStartTime[ attacker.team ]	= killCamEntityStartTime;
-		level.finalKillCam_sWeapon[ attacker.team ]					= sWeapon;
-		level.finalKillCam_deathTimeOffset[ attacker.team ]			= deathTimeOffset;
-		level.finalKillCam_psOffsetTime[ attacker.team ]			= psOffsetTime;
-		level.finalKillCam_timeRecorded[ attacker.team ]			= getSecondsPassed();
-		level.finalKillCam_timeGameEnded[ attacker.team ]			= getSecondsPassed(); // this gets set in endGame()
-	}
-
-	// none gets filled just in case we need something without a team or this is ffa
-	level.finalKillCam_delay[ "none" ]					= delay;
-	level.finalKillCam_victim[ "none" ]					= victim;
-	level.finalKillCam_attacker[ "none" ]				= attacker;
-	level.finalKillCam_attackerNum[ "none" ]			= attackerNum;
-	level.finalKillCam_killCamEntityIndex[ "none" ]		= killCamEntityIndex;
-	level.finalKillCam_killCamEntityStartTime[ "none" ]	= killCamEntityStartTime;
-	level.finalKillCam_sWeapon[ "none" ]				= sWeapon;
-	level.finalKillCam_deathTimeOffset[ "none" ]		= deathTimeOffset;
-	level.finalKillCam_psOffsetTime[ "none" ]			= psOffsetTime;
-	level.finalKillCam_timeRecorded[ "none" ]			= getSecondsPassed();
-	level.finalKillCam_timeGameEnded[ "none" ]			= getSecondsPassed(); // this gets set in endGame()
-}
-
-eraseFinalKillCam()
-{
-	// erase this kill as the final kill cam so we don't play it back when the match ends
-	level.finalKillCam_delay[ "axis" ]					= undefined;
-	level.finalKillCam_victim[ "axis" ]					= undefined;
-	level.finalKillCam_attacker[ "axis" ]				= undefined;
-	level.finalKillCam_attackerNum[ "axis" ]			= undefined;
-	level.finalKillCam_killCamEntityIndex[ "axis" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "axis" ]	= undefined;
-	level.finalKillCam_sWeapon[ "axis" ]				= undefined;
-	level.finalKillCam_deathTimeOffset[ "axis" ]		= undefined;
-	level.finalKillCam_psOffsetTime[ "axis" ]			= undefined;
-	level.finalKillCam_timeRecorded[ "axis" ]			= undefined;
-	level.finalKillCam_timeGameEnded[ "axis" ]			= undefined;
-
-	level.finalKillCam_delay[ "allies" ]					= undefined;
-	level.finalKillCam_victim[ "allies" ]					= undefined;
-	level.finalKillCam_attacker[ "allies" ]					= undefined;
-	level.finalKillCam_attackerNum[ "allies" ]				= undefined;
-	level.finalKillCam_killCamEntityIndex[ "allies" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "allies" ]	= undefined;
-	level.finalKillCam_sWeapon[ "allies" ]					= undefined;
-	level.finalKillCam_deathTimeOffset[ "allies" ]			= undefined;
-	level.finalKillCam_psOffsetTime[ "allies" ]				= undefined;
-	level.finalKillCam_timeRecorded[ "allies" ]				= undefined;
-	level.finalKillCam_timeGameEnded[ "allies" ]			= undefined;
-
-	level.finalKillCam_delay[ "none" ]					= undefined;
-	level.finalKillCam_victim[ "none" ]					= undefined;
-	level.finalKillCam_attacker[ "none" ]				= undefined;
-	level.finalKillCam_attackerNum[ "none" ]			= undefined;
-	level.finalKillCam_killCamEntityIndex[ "none" ]		= undefined;
-	level.finalKillCam_killCamEntityStartTime[ "none" ]	= undefined;
-	level.finalKillCam_sWeapon[ "none" ]				= undefined;
-	level.finalKillCam_deathTimeOffset[ "none" ]		= undefined;
-	level.finalKillCam_psOffsetTime[ "none" ]			= undefined;
-	level.finalKillCam_timeRecorded[ "none" ]			= undefined;
-	level.finalKillCam_timeGameEnded[ "none" ]			= undefined;
-
-	level.finalKillCam_winner = undefined;
-}
-
-doFinalKillcam()
-{
-	level waittill ( "round_end_finished" );
-
-	level.showingFinalKillcam = true;
-
-	// we want to show the winner's final kill cam
-	winner = "none";
-	if( IsDefined( level.finalKillCam_winner ) )
-	{
-		winner = level.finalKillCam_winner;
-		//switch( level.gametype )
-		//{
-		//case "war":		// tdm
-		//case "dom":		// domination
-		//case "sab":		// sabotage
-		//case "sd":		// search and destroy
-		//case "dd":		// demolition
-		//case "ctf":		// capture the flag
-		//case "koth":	// headquarters
-		//case "tdef":	// team defender
-		//	winner = level.finalKillCam_winner;
-		//	break;
-
-		//case "dm":		// ffa
-		//default:
-		//	break;
-		//}
-	}
-
-	delay = level.finalKillCam_delay[ winner ];
-	victim = level.finalKillCam_victim[ winner ];
-	attacker = level.finalKillCam_attacker[ winner ];
-	attackerNum = level.finalKillCam_attackerNum[ winner ];
-	killCamEntityIndex = level.finalKillCam_killCamEntityIndex[ winner ];
-	killCamEntityStartTime = level.finalKillCam_killCamEntityStartTime[ winner ];
-	sWeapon = level.finalKillCam_sWeapon[ winner ];
-	deathTimeOffset = level.finalKillCam_deathTimeOffset[ winner ];
-	psOffsetTime = level.finalKillCam_psOffsetTime[ winner ];
-	timeRecorded = level.finalKillCam_timeRecorded[ winner ];
-	timeGameEnded = level.finalKillCam_timeGameEnded[ winner ];
-
-	if( !isDefined( victim ) || 
-		!isDefined( attacker ) )
-	{
-		level.showingFinalKillcam = false;
-		level notify( "final_killcam_done" );
-		return;
-	}
-
-	// if the killcam happened longer than 15 seconds ago, don't show it
-	killCamBufferTime = 15;
-	killCamOffsetTime = timeGameEnded - timeRecorded;
-	if( killCamOffsetTime > killCamBufferTime )
-	{
-		level.showingFinalKillcam = false;
-		level notify( "final_killcam_done" );
-		return;
-	}
-
-	if ( isDefined( attacker ) )
-	{
-		//maps\mp\_awards::addAwardWinner( "finalkill", attacker.clientid );
-		attacker.finalKill = true;
-	}
-
-	postDeathDelay = (( getTime() - victim.deathTime ) / 1000);
-	
-	foreach ( player in level.players )
-	{
-		player closePopupMenu();
-		player closeInGameMenu();
-		if( IsDefined( level.nukeDetonated ) )
-			player VisionSetNakedForPlayer( level.nukeVisionSet, 0 );
-		else
-			player VisionSetNakedForPlayer( "", 0 ); // go to default visionset
-		player.killcamentitylookat = victim getEntityNumber();
-		
-		if ( (player != victim || (!isRoundBased() || isLastRound())) && player _hasPerk( "specialty_copycat" ) )
-			player _unsetPerk( "specialty_copycat" );
-		
-		player thread maps\mp\gametypes\_killcam::killcam( attackerNum, killcamentityindex, killcamentitystarttime, sWeapon, postDeathDelay + deathTimeOffset, psOffsetTime, 0, 10000, attacker, victim );
-	}
-
-	wait( 0.1 );
-
-	while ( anyPlayersInKillcam() )
-		wait( 0.05 );
-	
-	level notify( "final_killcam_done" );
-	level.showingFinalKillcam = false;
-}
-
-
-anyPlayersInKillcam()
-{
-		
-	foreach ( player in level.players )
-	{
-		if ( isDefined( player.killcam ) )
-			return true;
-	}
-	
-	return false;
-}
-
-
-resetPlayerVariables()
-{
-	self.killedPlayersCurrent = [];
-	self.switching_teams = undefined;
-	self.joining_team = undefined;
-	self.leaving_team = undefined;
-
-	self.pers["cur_kill_streak"] = 0;
-	self.pers["cur_kill_streak_for_nuke"] = 0;
-
-	self maps\mp\gametypes\_gameobjects::detachUseModels();// want them detached before we create our corpse
-}
-
-
-getKillcamEntity( attacker, eInflictor, sWeapon ) // self == victim
-{
-	if( !isDefined( eInflictor ) || 
-		eInflictor == attacker )
-		return undefined;
-	
-	switch( sWeapon )
-	{
-	case "bouncingbetty_mp":			// bouncing betty
-	case "artillery_mp":				// precision airstrike
-	case "stealth_bomb_mp":				// stealth bomber
-	case "pavelow_minigun_mp":			// pave low
-	case "apache_minigun_mp":			// little bird flock
-	case "littlebird_guard_minigun_mp":	// little bird guard
-	case "osprey_minigun_mp":			// escort airdrop
-	//case "remote_mortar_missile_mp":	// reaper
-		return eInflictor.killCamEnt;
-
-	case "sam_projectile_mp":			// sam turret
-		if( IsDefined( eInflictor.samTurret ) && IsDefined( eInflictor.samTurret.killCamEnt ) )
-			return eInflictor.samTurret.killCamEnt;
-		break;
-
-	case "ims_projectile_mp":			// ims
-		if( IsDefined( attacker ) && IsDefined( attacker.imsKillCamEnt ) )
-			return attacker.imsKillCamEnt;
-		break;
-
-	case "none":						// could be care package
-		if( IsDefined( eInflictor.targetname ) && eInflictor.targetname == "care_package" )
-			return eInflictor.killCamEnt;
-		break;
-
-	case "ac130_105mm_mp":				// ac130
-	case "ac130_40mm_mp":				// ac130
-	case "ac130_25mm_mp":				// ac130
-	case "remotemissile_projectile_mp":	// predator missile
-	case "osprey_player_minigun_mp":	// osprey gunner
-	case "ugv_turret_mp":				// remote tank
-	case "remote_turret_mp":			// remote turret
-		return undefined;
-	}
-	
-	// bomb sites
-	if( isDefined( eInflictor.script_gameobjectname ) && 
-		( eInflictor.script_gameobjectname == "bombzone" || eInflictor.script_gameobjectname == "sab" ) )
-		return eInflictor.killCamEnt;
-	
-	// could be a destructible
-	if( eInflictor.classname == "script_origin" || eInflictor.classname == "script_model" || eInflictor.classname == "script_brushmodel" )
-	{
-		// probably a barrel or a car or another destructible, the killcament gets set in _load.gsc when the level loads
-		// if the attacker shot a destructible to kill the victim, then show from the ac130 or gunner and not the destructible because it causes a weird thermal bug
-		if( isDefined( eInflictor.killCamEnt ) && !attacker attackerInRemoteKillstreak() )
-			return eInflictor.killCamEnt;
-		else
-			return undefined; 
-	}
-	
-	return eInflictor;
-}
-
-attackerInRemoteKillstreak() // self == attacker
-{
-	if( !IsDefined( self ) )
-		return false;
-	if( IsDefined( level.ac130player ) && self == level.ac130player )
-		return true;
-	if( IsDefined( level.chopper ) && IsDefined( level.chopper.gunner ) && self == level.chopper.gunner )
-		return true;
-	if( IsDefined( level.remote_mortar ) && IsDefined( level.remote_mortar.owner ) && self == level.remote_mortar.owner )
-		return true;
-	if( IsDefined( self.using_remote_turret ) && self.using_remote_turret )
-		return true;
-	if( IsDefined( self.using_remote_tank ) && self.using_remote_tank )
-		return true;
-
-	return false;
-}
-
-HitlocDebug( attacker, victim, damage, hitloc, dflags )
-{
-	colors = [];
-	colors[ 0 ] = 2;
-	colors[ 1 ] = 3;
-	colors[ 2 ] = 5;
-	colors[ 3 ] = 7;
-
-	if ( !getdvarint( "scr_hitloc_debug" ) )
-		return;
-
-	if ( !isdefined( attacker.hitlocInited ) )
-	{
-		for ( i = 0; i < 6; i++ )
-		{
-			attacker setClientDvar( "ui_hitloc_" + i, "" );
-		}
-		attacker.hitlocInited = true;
-	}
-
-	if ( level.splitscreen || !isPLayer( attacker ) )
-		return;
-
-	elemcount = 6;
-	if ( !isdefined( attacker.damageInfo ) )
-	{
-		attacker.damageInfo = [];
-		for ( i = 0; i < elemcount; i++ )
-		{
-			attacker.damageInfo[ i ] = spawnstruct();
-			attacker.damageInfo[ i ].damage = 0;
-			attacker.damageInfo[ i ].hitloc = "";
-			attacker.damageInfo[ i ].bp = false;
-			attacker.damageInfo[ i ].jugg = false;
-			attacker.damageInfo[ i ].colorIndex = 0;
-		}
-		attacker.damageInfoColorIndex = 0;
-		attacker.damageInfoVictim = undefined;
-	}
-
-	for ( i = elemcount - 1; i > 0; i -- )
-	{
-		attacker.damageInfo[ i ].damage = attacker.damageInfo[ i - 1 ].damage;
-		attacker.damageInfo[ i ].hitloc = attacker.damageInfo[ i - 1 ].hitloc;
-		attacker.damageInfo[ i ].bp = attacker.damageInfo[ i - 1 ].bp;
-		attacker.damageInfo[ i ].jugg = attacker.damageInfo[ i - 1 ].jugg;
-		attacker.damageInfo[ i ].colorIndex = attacker.damageInfo[ i - 1 ].colorIndex;
-	}
-	attacker.damageInfo[ 0 ].damage = damage;
-	attacker.damageInfo[ 0 ].hitloc = hitloc;
-	attacker.damageInfo[ 0 ].bp = ( dflags & level.iDFLAGS_PENETRATION );
-	attacker.damageInfo[ 0 ].jugg = victim isJuggernaut();
-	if ( isdefined( attacker.damageInfoVictim ) && ( attacker.damageInfoVictim != victim ) )
-	{
-		attacker.damageInfoColorIndex++ ;
-		if ( attacker.damageInfoColorIndex == colors.size )
-			attacker.damageInfoColorIndex = 0;
-	}
-	attacker.damageInfoVictim = victim;
-	attacker.damageInfo[ 0 ].colorIndex = attacker.damageInfoColorIndex;
-
-	for ( i = 0; i < elemcount; i++ )
-	{
-		color = "^" + colors[ attacker.damageInfo[ i ].colorIndex ];
-		if ( attacker.damageInfo[ i ].hitloc != "" )
-		{
-			val = color + attacker.damageInfo[ i ].hitloc;
-			if ( attacker.damageInfo[ i ].bp )
-				val += " (BP)";
-			if ( attacker.damageInfo[ i ].jugg )
-				val += " (Jugg)";
-			attacker setClientDvar( "ui_hitloc_" + i, val );
-		}
-		attacker setClientDvar( "ui_hitloc_damage_" + i, color + attacker.damageInfo[ i ].damage );
-	}
-}
-
-giveRecentShieldXP()
-{
-	self endon ( "death" );
-	self endon ( "disconnect" );
-	
-	self notify ( "giveRecentShieldXP" );
-	self endon ( "giveRecentShieldXP" );
-	
-	self.recentShieldXP++;
-	
-	wait ( 20.0 );
-	
-	self.recentShieldXP = 0;
-}
-
-
-Callback_PlayerDamage_internal( eInflictor, eAttacker, victim, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime )
-{	
-	if ( !isReallyAlive( victim ) )
-		return;
-	
-	if ( isDefined( eAttacker ) && eAttacker.classname == "script_origin" && isDefined( eAttacker.type ) && eAttacker.type == "soft_landing" )
-		return;
-
-	if ( sWeapon == "killstreak_emp_mp" )
-		return;
-
-	if ( sWeapon == "bouncingbetty_mp" && !maps\mp\gametypes\_weapons::mineDamageHeightPassed( eInflictor, victim ) )
-		return;
-	
-	if ( sWeapon == "bouncingbetty_mp" && ( victim GetStance() == "crouch" || victim GetStance() == "prone" ) )
-		iDamage = Int(iDamage/2);
-		
-	if ( sWeapon == "xm25_mp" && sMeansOfDeath == "MOD_IMPACT" )
-		iDamage = 95;
-	
-	if ( sWeapon == "emp_grenade_mp" && sMeansOfDeath != "MOD_IMPACT" )
-		victim notify( "emp_grenaded", eAttacker );
-	
-	if ( isDefined( level.hostMigrationTimer ) )
-		return;
-	
-	if ( sMeansOfDeath == "MOD_FALLING" )
-		victim thread emitFallDamage( iDamage );
-	
-	if ( sMeansOfDeath == "MOD_MELEE" )
-		iDamage = 1;
-	
-	if ( sMeansOfDeath == "MOD_EXPLOSIVE_BULLET" && iDamage != 1 )
-	{
-		iDamage *= getDvarFloat( "scr_explBulletMod" );	
-		iDamage = int( iDamage );
-	}
-
-	if ( isDefined( eAttacker ) && eAttacker.classname == "worldspawn" )
-		eAttacker = undefined;
-	
-	if ( isDefined( eAttacker ) && isDefined( eAttacker.gunner ) )
-		eAttacker = eAttacker.gunner;
-	
-	attackerIsNPC = isDefined( eAttacker ) && !isDefined( eAttacker.gunner ) && (eAttacker.classname == "script_vehicle" || eAttacker.classname == "misc_turret" || eAttacker.classname == "script_model");
-	attackerIsHittingTeammate = level.teamBased && isDefined( eAttacker ) && ( victim != eAttacker ) && isDefined( eAttacker.team ) && ( victim.pers[ "team" ] == eAttacker.team );
-
-	// fixes Bugzilla 136417 where player shoots inside a dropped ballistic vest, sentry or ims, but ends up damaging himself too
-	attackerIsInflictorVictim = isDefined( eAttacker ) && isDefined( eInflictor ) && IsDefined( victim ) && isPlayer( eAttacker ) && (eAttacker == eInflictor) && (eAttacker == victim);
-
-	if ( attackerIsInflictorVictim )
-		return;
-
-	stunFraction = 0.0;
-
-	if ( iDFlags & level.iDFLAGS_STUN )
-	{
-		stunFraction = 0.0;
-		//victim StunPlayer( 1.0 );
-		iDamage = 0.0;
-	}
-	else if ( sHitLoc == "shield" )
-	{
-		if ( attackerIsHittingTeammate && level.friendlyfire == 0 )
-			return;
-		
-		if ( sMeansOfDeath == "MOD_PISTOL_BULLET" || sMeansOfDeath == "MOD_RIFLE_BULLET" || sMeansOfDeath == "MOD_EXPLOSIVE_BULLET" && !attackerIsHittingTeammate )
-		{
-			if ( isPlayer( eAttacker ) )
-			{
-				eAttacker.lastAttackedShieldPlayer = victim;
-				eAttacker.lastAttackedShieldTime = getTime();
-			}
-			victim notify ( "shield_blocked" );
-
-			// fix turret + shield challenge exploits
-			if ( isEnvironmentWeapon( sWeapon ) )
-				shieldDamage = 25;
-			else
-				shieldDamage = maps\mp\perks\_perks::cac_modified_damage( victim, eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc );
-						
-			victim.shieldDamage += shieldDamage;
-
-			// fix turret + shield challenge exploits
-			if ( !isEnvironmentWeapon( sWeapon ) || cointoss() )
-				victim.shieldBulletHits++;
-
-			if ( victim.shieldBulletHits >= level.riotShieldXPBullets )
-			{
-				if ( self.recentShieldXP > 4 )
-					xpVal = int( 50 / self.recentShieldXP );
-				else
-					xpVal = 50;
-				
-				printLn( xpVal );
-				
-				victim thread maps\mp\gametypes\_rank::giveRankXP( "shield_damage", xpVal );
-				victim thread giveRecentShieldXP();
-				
-				victim thread maps\mp\gametypes\_missions::genericChallenge( "shield_damage", victim.shieldDamage );
-
-				victim thread maps\mp\gametypes\_missions::genericChallenge( "shield_bullet_hits", victim.shieldBulletHits );
-				
-				victim.shieldDamage = 0;
-				victim.shieldBulletHits = 0;
-			}
-		}
-
-		if ( iDFlags & level.iDFLAGS_SHIELD_EXPLOSIVE_IMPACT )
-		{
-			if (  !attackerIsHittingTeammate )
-				victim thread maps\mp\gametypes\_missions::genericChallenge( "shield_explosive_hits", 1 );
-
-			sHitLoc = "none";	// code ignores any damage to a "shield" bodypart.
-			if ( !(iDFlags & level.iDFLAGS_SHIELD_EXPLOSIVE_IMPACT_HUGE) )
-				iDamage *= 0.0;
-		}
-		else if ( iDFlags & level.iDFLAGS_SHIELD_EXPLOSIVE_SPLASH )
-		{
-			if ( isDefined( eInflictor ) && isDefined( eInflictor.stuckEnemyEntity ) && eInflictor.stuckEnemyEntity == victim ) //does enough damage to shield carrier to ensure death
-				iDamage = 101;
-			
-			victim thread maps\mp\gametypes\_missions::genericChallenge( "shield_explosive_hits", 1 );
-			sHitLoc = "none";	// code ignores any damage to a "shield" bodypart.
-		}
-		else
-		{
-			return;
-		}
-	}
-	else if ( (smeansofdeath == "MOD_MELEE") && IsSubStr( sweapon, "riotshield" ) )
-	{
-		if ( !(attackerIsHittingTeammate && (level.friendlyfire == 0)) )
-		{
-			stunFraction = 0.0;
-			victim StunPlayer( 0.0 );
-		}
-	}
-
-	if ( !attackerIsHittingTeammate )
-		iDamage = maps\mp\perks\_perks::cac_modified_damage( victim, eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc );
-	
-	
-	if ( isDefined( level.modifyPlayerDamage ) )	
-		iDamage = [[level.modifyPlayerDamage]]( victim, eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc );
-	
-	if ( !iDamage )
-		return false;
-	//eInflictor, eAttacker, victim, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime
-	
-	//if ( !(attackerIsHittingTeammate && (level.friendlyfire == 0)) )
-	//	checkVictimStutter( victim, eAttacker, vDir, sWeapon, sMeansofDeath );
-	
-	victim.iDFlags = iDFlags;
-	victim.iDFlagsTime = getTime();
-
-	if ( game[ "state" ] == "postgame" )
-		return;
-	if ( victim.sessionteam == "spectator" )
-		return;
-	if ( isDefined( victim.canDoCombat ) && !victim.canDoCombat )
-		return;
-	if ( isDefined( eAttacker ) && isPlayer( eAttacker ) && isDefined( eAttacker.canDoCombat ) && !eAttacker.canDoCombat )
-		return;
-
-	// handle vehicles/turrets and friendly fire
-	if ( attackerIsNPC && attackerIsHittingTeammate )
-	{
-		if ( sMeansOfDeath == "MOD_CRUSH" )
-		{
-			victim _suicide();
-			return;
-		}
-		
-		if ( !level.friendlyfire )
-			return;
-	}
-
-	prof_begin( "PlayerDamage flags/tweaks" );
-
-	// Don't do knockback if the damage direction was not specified
-	if ( !isDefined( vDir ) )
-		iDFlags |= level.iDFLAGS_NO_KNOCKBACK;
-
-	friendly = false;
-
-	if ( ( victim.health == victim.maxhealth && ( !isDefined( victim.lastStand ) || !victim.lastStand )  ) || !isDefined( victim.attackers ) && !isDefined( victim.lastStand )  )
-	{
-		victim.attackers = [];
-		victim.attackerData = [];
-	}
-
-	if ( isHeadShot( sWeapon, sHitLoc, sMeansOfDeath, eAttacker ) )
-		sMeansOfDeath = "MOD_HEAD_SHOT";
-
-	if ( maps\mp\gametypes\_tweakables::getTweakableValue( "game", "onlyheadshots" ) )
-	{
-		if ( sMeansOfDeath == "MOD_PISTOL_BULLET" || sMeansOfDeath == "MOD_RIFLE_BULLET" || sMeansOfDeath == "MOD_EXPLOSIVE_BULLET" )
-			return;
-		else if ( sMeansOfDeath == "MOD_HEAD_SHOT" )
-			iDamage = 150;
-	}
-
-	// explosive barrel/car detection
-	if ( sWeapon == "none" && isDefined( eInflictor ) )
-	{
-		if ( isDefined( eInflictor.destructible_type ) && isSubStr( eInflictor.destructible_type, "vehicle_" ) )
-			sWeapon = "destructible_car";
-	}
-
-	if ( getTime() < (victim.spawnTime + level.killstreakSpawnShield) )
-	{
-		damageLimit = int( max( (victim.health / 4), 1 ) );
-		if ( (iDamage >= damageLimit) && isKillstreakWeapon( sWeapon ) )
-		{
-			//println( "damage was: " + iDamage + "  is: " + damageLimit + " of health: " + victim.health);
-			iDamage = damageLimit;
-		}
-	}
-
-	prof_end( "PlayerDamage flags/tweaks" );
-
-	// check for completely getting out of the damage
-	if ( !(iDFlags & level.iDFLAGS_NO_PROTECTION) )
-	{
-		// items you own don't damage you in FFA
-		if ( !level.teamBased && attackerIsNPC && isDefined( eAttacker.owner ) && eAttacker.owner == victim )
-		{
-			prof_end( "PlayerDamage player" );
-
-			if ( sMeansOfDeath == "MOD_CRUSH" )
-				victim _suicide();
-
-			return;
-		}
-
-		if ( ( isSubStr( sMeansOfDeath, "MOD_GRENADE" ) || isSubStr( sMeansOfDeath, "MOD_EXPLOSIVE" ) || isSubStr( sMeansOfDeath, "MOD_PROJECTILE" ) ) && isDefined( eInflictor ) && isDefined( eAttacker ) )
-		{
-			// protect players from spawnkill grenades (IW5 ensure attacker is not player)
-			if ( victim != eAttacker && eInflictor.classname == "grenade" && ( victim.lastSpawnTime + 3500 ) > getTime() && isDefined( victim.lastSpawnPoint ) && distance( eInflictor.origin, victim.lastSpawnPoint.origin ) < 250 )
-			{
-				prof_end( "PlayerDamage player" );
-				return;
-			}
-
-			victim.explosiveInfo = [];
-			victim.explosiveInfo[ "damageTime" ] = getTime();
-			victim.explosiveInfo[ "damageId" ] = eInflictor getEntityNumber();
-			victim.explosiveInfo[ "returnToSender" ] = false;
-			victim.explosiveInfo[ "counterKill" ] = false;
-			victim.explosiveInfo[ "chainKill" ] = false;
-			victim.explosiveInfo[ "cookedKill" ] = false;
-			victim.explosiveInfo[ "throwbackKill" ] = false;
-			victim.explosiveInfo[ "suicideGrenadeKill" ] = false;
-			victim.explosiveInfo[ "weapon" ] = sWeapon;
-
-			isFrag = isSubStr( sWeapon, "frag_" );
-
-			if ( eAttacker != victim )
-			{
-				if ( ( isSubStr( sWeapon, "c4_" ) || isSubStr( sWeapon, "claymore_" ) ) && isDefined( eAttacker ) && isDefined( eInflictor.owner ) )
-				{
-					victim.explosiveInfo[ "returnToSender" ] = ( eInflictor.owner == victim );
-					victim.explosiveInfo[ "counterKill" ] = isDefined( eInflictor.wasDamaged );
-					victim.explosiveInfo[ "chainKill" ] = isDefined( eInflictor.wasChained );
-					victim.explosiveInfo[ "bulletPenetrationKill" ] = isDefined( eInflictor.wasDamagedFromBulletPenetration );
-					victim.explosiveInfo[ "cookedKill" ] = false;
-				}
-
-				if ( isDefined( eAttacker.lastGrenadeSuicideTime ) && eAttacker.lastGrenadeSuicideTime >= gettime() - 66 && isFrag )
-					victim.explosiveInfo[ "suicideGrenadeKill" ] = true;
-			}
-
-			if ( isFrag )
-			{
-				victim.explosiveInfo[ "cookedKill" ] = isDefined( eInflictor.isCooked );
-				victim.explosiveInfo[ "throwbackKill" ] = isDefined( eInflictor.threwBack );
-			}
-			
-			victim.explosiveInfo[ "stickKill" ] = isDefined( eInflictor.isStuck ) && eInflictor.isStuck == "enemy";
-			victim.explosiveInfo[ "stickFriendlyKill" ] = isDefined( eInflictor.isStuck ) && eInflictor.isStuck == "friendly";
-			
-			if( isPlayer( eAttacker ) && eAttacker != self )
-			{
-				self maps\mp\gametypes\_gamelogic::setInflictorStat( eInflictor, eAttacker, sWeapon );
-			}
-		}
-	
-		if ( isPlayer( eAttacker ) && isDefined( eAttacker.pers[ "participation" ] ) )
-			eAttacker.pers[ "participation" ]++ ;
-		else if( isPlayer( eAttacker ) )
-			eAttacker.pers[ "participation" ] = 1;
-
-		prevHealthRatio = victim.health / victim.maxhealth;
-
-		if ( attackerIsHittingTeammate )
-		{
-			if ( !matchMakingGame() && isPlayer(eAttacker) )
-				eAttacker incPlayerStat( "mostff", 1 );
-			
-			prof_begin( "PlayerDamage player" );// profs automatically end when the function returns
-			if ( level.friendlyfire == 0 || ( !isPlayer(eAttacker) && level.friendlyfire != 1 ) )// no one takes damage
-			{
-				if ( sWeapon == "artillery_mp" || sWeapon == "stealth_bomb_mp" )
-					victim damageShellshockAndRumble( eInflictor, sWeapon, sMeansOfDeath, iDamage, iDFlags, eAttacker );
-				return;
-			}
-			else if ( level.friendlyfire == 1 )// the friendly takes damage
-			{
-				if ( iDamage < 1 )
-					iDamage = 1;
-
-				// this fixes a bug where the friendly could kill the jugg in one or two shots
-				if( victim isJuggernaut() )
-					iDamage = maps\mp\perks\_perks::cac_modified_damage( victim, eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc );
-
-				victim.lastDamageWasFromEnemy = false;
-
-				victim finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-			}
-			else if ( ( level.friendlyfire == 2 ) && isReallyAlive( eAttacker ) )// only the attacker takes damage
-			{
-				iDamage = int( iDamage * .5 );
-				if ( iDamage < 1 )
-					iDamage = 1;
-
-				eAttacker.lastDamageWasFromEnemy = false;
-
-				eAttacker.friendlydamage = true;
-				eAttacker finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-				eAttacker.friendlydamage = undefined;
-			}
-			else if ( level.friendlyfire == 3 && isReallyAlive( eAttacker ) )// both friendly and attacker take damage
-			{
-				iDamage = int( iDamage * .5 );
-				if ( iDamage < 1 )
-					iDamage = 1;
-
-				victim.lastDamageWasFromEnemy = false;
-				eAttacker.lastDamageWasFromEnemy = false;
-
-				victim finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-				if ( isReallyAlive( eAttacker ) )// may have died due to friendly fire punishment
-				{
-					eAttacker.friendlydamage = true;
-					eAttacker finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-					eAttacker.friendlydamage = undefined;
-				}
-			}
-
-			friendly = true;
-			
-		}
-		else// not hitting teammate
-		{
-			prof_begin( "PlayerDamage world" );
-
-			if ( iDamage < 1 )
-				iDamage = 1;
-
-			if ( isDefined( eAttacker ) && isPlayer( eAttacker ) )
-				addAttacker( victim, eAttacker, eInflictor, sWeapon, iDamage, vPoint, vDir, sHitLoc, psOffsetTime, sMeansOfDeath );
-			
-			if ( sMeansOfDeath == "MOD_EXPLOSIVE" || sMeansOfDeath == "MOD_GRENADE_SPLASH" && iDamage < victim.health )
-				victim notify( "survived_explosion", eAttacker );
-
-			if ( isdefined( eAttacker ) )
-				level.lastLegitimateAttacker = eAttacker;
-
-			if ( isdefined( eAttacker ) && isPlayer( eAttacker ) && isDefined( sWeapon ) )
-				eAttacker thread maps\mp\gametypes\_weapons::checkHit( sWeapon, victim );
-
-			if ( isdefined( eAttacker ) && isPlayer( eAttacker ) && isDefined( sWeapon ) && eAttacker != victim )
-			{
-				eAttacker thread maps\mp\_events::damagedPlayer( self, iDamage, sWeapon );
-				victim.attackerPosition = eAttacker.origin;
-			}
-			else
-			{
-				victim.attackerPosition = undefined;
-			}
-
-			if ( issubstr( sMeansOfDeath, "MOD_GRENADE" ) && isDefined( eInflictor.isCooked ) )
-				victim.wasCooked = getTime();
-			else
-				victim.wasCooked = undefined;
-
-			victim.lastDamageWasFromEnemy = ( isDefined( eAttacker ) && ( eAttacker != victim ) );
-
-			if ( victim.lastDamageWasFromEnemy )
-				eAttacker.damagedPlayers[ victim.guid ] = getTime();
-
-			victim finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-
-			if ( isDefined( level.ac130player ) && isDefined( eAttacker ) && ( level.ac130player == eAttacker ) )
-				level notify( "ai_pain", victim );
-
-			victim thread maps\mp\gametypes\_missions::playerDamaged( eInflictor, eAttacker, iDamage, sMeansOfDeath, sWeapon, sHitLoc );
-
-			prof_end( "PlayerDamage world" );
-			
-		}
-
-		if ( attackerIsNPC && isDefined( eAttacker.gunner ) )
-			damager = eAttacker.gunner;
-		else
-			damager = eAttacker;
-
-		if ( isDefined( damager) && damager != victim && iDamage > 0 )
-		{
-			if( iDFlags & level.iDFLAGS_STUN )
-				typeHit = "stun";
-			else if( ( IsExplosiveDamageMOD( sMeansOfDeath ) && victim _hasPerk( "_specialty_blastshield" ) ) )
-				typeHit = "hitBodyArmor";
-			else if( victim _hasPerk( "specialty_combathigh") )
-				typeHit = "hitEndGame";
-			else if( isDefined( victim.hasLightArmor ) )
-				typeHit = "hitLightArmor";
-			else if( victim isJuggernaut() )
-				typeHit = "hitJuggernaut";
-			else if( !shouldWeaponFeedback( sWeapon ) )
-				typeHit = "none";
-			else
-				typeHit = "standard";
-				
-			damager thread maps\mp\gametypes\_damagefeedback::updateDamageFeedback( typeHit );
-		}
-
-		victim.hasDoneCombat = true;
-	}
-
-	if ( isdefined( eAttacker ) && ( eAttacker != victim ) && !friendly )
-		level.useStartSpawns = false;
-
-	// show directional blood if any damage taken
-	// have it only be turned on when wanted for now
-	//if( GetDvarInt( "scr_dir_blood" ) == 1 )
-	//{
-		if ( iDamage > 0 && IsDefined( eAttacker ) && !victim isUsingRemote() )
-		{
-			victim thread maps\mp\gametypes\_shellshock::bloodEffect( eAttacker.origin );
-		}
-	//}
-
-	//=================
-	// Damage Logging
-	//=================
-
-	prof_begin( "PlayerDamage log" );
-
-	if ( victim.sessionstate != "dead" )
-	{
-		lpselfnum = victim getEntityNumber();
-		lpselfname = victim.name;
-		lpselfteam = victim.pers[ "team" ];
-		lpselfGuid = victim.guid;
-		lpattackerteam = "";
-
-		if ( isPlayer( eAttacker ) )
-		{
-			lpattacknum = eAttacker getEntityNumber();
-			lpattackGuid = eAttacker.guid;
-			lpattackname = eAttacker.name;
-			lpattackerteam = eAttacker.pers[ "team" ];
-		}
-		else
-		{
-			lpattacknum = -1;
-			lpattackGuid = "";
-			lpattackname = "";
-			lpattackerteam = "world";
-		}
-
-		logPrint( "D;" + lpselfGuid + ";" + lpselfnum + ";" + lpselfteam + ";" + lpselfname + ";" + lpattackGuid + ";" + lpattacknum + ";" + lpattackerteam + ";" + lpattackname + ";" + sWeapon + ";" + iDamage + ";" + sMeansOfDeath + ";" + sHitLoc + "\n" );
-	}
-
-	HitlocDebug( eAttacker, victim, iDamage, sHitLoc, iDFlags );
-
-	if( isDefined( eAttacker ) && eAttacker != victim )
-	{
-		if ( isPlayer( eAttacker ) )
-			eAttacker incPlayerStat( "damagedone", iDamage );
-		
-		victim incPlayerStat( "damagetaken", iDamage );
-	}
-
-	prof_end( "PlayerDamage log" );
-}
-
-shouldWeaponFeedback( sWeapon )
-{
-	// should this weapon give feedback
-	switch( sWeapon )
-	{
-	case "stealth_bomb_mp":
-	case "artillery_mp":
-		return false;
-	}
-
-	return true;
-}
-
-checkVictimStutter( victim, eAttacker, vDir, sWeapon, sMeansOfDeath )
-{
-	if ( sMeansOfDeath == "MOD_PISTOL_BULLET" || sMeansOfDeath == "MOD_RIFLE_BULLET" || sMeansOfDeath == "MOD_HEAD_SHOT" )
-	{
-		if ( Distance( victim.origin, eAttacker.origin ) > 256 )
-			return;
-		
-		vicVelocity = victim getVelocity();
-		
-		if (  LengthSquared( vicVelocity ) < 10 )
-			return;
-		
-		facing = findIsFacing( victim, eAttacker, 25 );
-	
-		if ( facing )
-		{	
-			victim thread stutterStep();
-		}	
-	}
-}
-
-		
-stutterStep( enterScale )
-{	
-	self endon( "disconnect" );
-	self endon( "death" );
-	level endon( "game_ended" );
-	
-	
-	self.inStutter = true;
-	
-	self.moveSpeedScaler = 0.05;
-	self maps\mp\gametypes\_weapons::updateMoveSpeedScale();
-	wait( .5 );
-	
-	self.moveSpeedScaler = 1;
-	if( self _hasPerk( "specialty_lightweight" ) )
-		self.moveSpeedScaler = lightWeightScalar();
-	
-	self maps\mp\gametypes\_weapons::updateMoveSpeedScale();
-	
-	self.inStutter = false;
-}
-
-
-addAttacker( victim, eAttacker, eInflictor, sWeapon, iDamage, vPoint, vDir, sHitLoc, psOffsetTime, sMeansOfDeath )
-{
-	if ( !isDefined( victim.attackerData ) )
-		victim.attackerData = [];
-	
-	if ( !isDefined( victim.attackerData[ eAttacker.guid ] ) )
-	{
-		victim.attackers[ eAttacker.guid ] = eAttacker;
-		// we keep an array of attackers by their client ID so we can easily tell
-		// if they're already one of the existing attackers in the above if().
-		// we store in this array data that is useful for other things, like challenges
-		victim.attackerData[ eAttacker.guid ] = SpawnStruct();
-		victim.attackerData[ eAttacker.guid ].damage = 0;	
-		victim.attackerData[ eAttacker.guid ].attackerEnt = eAttacker;
-		victim.attackerData[ eAttacker.guid ].firstTimeDamaged = getTime();				
-	}
-	if ( maps\mp\gametypes\_weapons::isPrimaryWeapon( sWeapon ) && ! maps\mp\gametypes\_weapons::isSideArm( sWeapon ) )
-		victim.attackerData[ eAttacker.guid ].isPrimary = true;
-	
-	victim.attackerData[ eAttacker.guid ].damage += iDamage;
-	victim.attackerData[ eAttacker.guid ].weapon = sWeapon;
-	victim.attackerData[ eAttacker.guid ].vPoint = vPoint;
-	victim.attackerData[ eAttacker.guid ].vDir = vDir;
-	victim.attackerData[ eAttacker.guid ].sHitLoc = sHitLoc;
-	victim.attackerData[ eAttacker.guid ].psOffsetTime = psOffsetTime;
-	victim.attackerData[ eAttacker.guid ].sMeansOfDeath = sMeansOfDeath;
-	victim.attackerData[ eAttacker.guid ].attackerEnt = eAttacker;
-	victim.attackerData[ eAttacker.guid ].lasttimeDamaged = getTime();
-	
-	if ( isDefined( eInflictor ) && !isPlayer( eInflictor ) && isDefined( eInflictor.primaryWeapon ) )
-		victim.attackerData[ eAttacker.guid ].sPrimaryWeapon = eInflictor.primaryWeapon;
-	else if ( isDefined( eAttacker ) && isPlayer( eAttacker ) && eAttacker getCurrentPrimaryWeapon() != "none" )
-		victim.attackerData[ eAttacker.guid ].sPrimaryWeapon = eAttacker getCurrentPrimaryWeapon();
-	else
-		victim.attackerData[ eAttacker.guid ].sPrimaryWeapon = undefined;
-}
-
-resetAttackerList()
-{
-	self endon( "disconnect" );
-	self endon( "death" );
-	level endon( "game_ended" );
-	
-	//wait is to offset premature calling in _healthOverlay
-	wait( 1.75 ); 
-	self.attackers = [];
-	self.attackerData = [];
-}
-
-
-Callback_PlayerDamage( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime )
-{
-	Callback_PlayerDamage_internal( eInflictor, eAttacker, self, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime );
-}
-
-
-finishPlayerDamageWrapper( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction )
-{
-	if ( (self isUsingRemote() ) && (iDamage >= self.health) && !(iDFlags & level.iDFLAGS_STUN) )
-	{
-		if ( !isDefined( vDir ) )
-			vDir = ( 0,0,0 );
-
-		if ( !isDefined( eAttacker ) && !isDefined( eInflictor ) )
-		{
-			eAttacker = self;
-			eInflictor = eAttacker;
-		}
-		
-		assert( isDefined( eAttacker ) );
-		assert( isDefined( eInflictor ) );
-
-		PlayerKilled_internal( eInflictor, eAttacker, self, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, 0, true );
-	}
-	else
-	{
-		if ( !self Callback_KillingBlow( eInflictor, eAttacker, iDamage - (iDamage * stunFraction), iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime ) )
-			return;
-			
-		if ( !isAlive(self) )
-			return;
-
-		self finishPlayerDamage( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime, stunFraction );
-	}
-
-	if ( sMeansOfDeath == "MOD_EXPLOSIVE_BULLET" )
-		self shellShock( "damage_mp", getDvarFloat( "scr_csmode" ) );
-
-	self damageShellshockAndRumble( eInflictor, sWeapon, sMeansOfDeath, iDamage, iDFlags, eAttacker );
-}
-
-
-Callback_PlayerLastStand( eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDir, sHitLoc, psOffsetTime, deathAnimDuration )
-{	
-		
-	lastStandParams = spawnStruct();
-	lastStandParams.eInflictor = eInflictor;
-	lastStandParams.attacker = attacker;
-	lastStandParams.iDamage = iDamage;
-	lastStandParams.attackerPosition = attacker.origin;
-	if ( attacker == self )
-		lastStandParams.sMeansOfDeath = "MOD_SUICIDE";
-	else
-		lastStandParams.sMeansOfDeath = sMeansOfDeath;
-	
-	lastStandParams.sWeapon = sWeapon;
-	if ( isDefined( attacker ) && isPlayer( attacker ) && attacker getCurrentPrimaryWeapon() != "none" )
-		lastStandParams.sPrimaryWeapon = attacker getCurrentPrimaryWeapon();
-	else
-		lastStandParams.sPrimaryWeapon = undefined;
-	lastStandParams.vDir = vDir;
-	lastStandParams.sHitLoc = sHitLoc;
-	lastStandParams.lastStandStartTime = getTime();
-
-	mayDoLastStand = mayDoLastStand( sWeapon, sMeansOfDeath, sHitLoc );
-	
-	//if ( mayDoLastStand )
-	//	mayDoLastStand = !self checkForceBleedOut();
-	
-	if ( isDefined( self.endGame ) )
-		mayDoLastStand = false;
-	
-	if ( level.teamBased && isDefined( attacker.team ) && attacker.team == self.team )
-		mayDoLastStand = false;
-
-	
-	if ( !mayDoLastStand )
-	{
-		self.lastStandParams = lastStandParams;
-		self.useLastStandParams = true;
-		//self _suicide(); //-retro
-		return;
-	}
-	
-	self.inLastStand = true;
-
-	notifyData = spawnStruct();
-	if ( self _hasPerk( "specialty_finalstand" ) )
-	{
-		notifyData.titleText = game[ "strings" ][ "final_stand" ];
-		notifyData.iconName = "specialty_finalstand";
-	}
-	else if ( self _hasPerk( "specialty_c4death" ) )
-	{
-		notifyData.titleText = game[ "strings" ][ "c4_death" ];
-		notifyData.iconName = "specialty_c4death";
-	}
-	else
-	{
-		notifyData.titleText = game[ "strings" ][ "last_stand" ];
-		notifyData.iconName = "specialty_pistoldeath";
-	}
-	notifyData.glowColor = ( 1, 0, 0 );
-	notifyData.sound = "mp_last_stand";
-	notifyData.duration = 2.0;
-
-	//self.health = 1;
-	
-
-	self thread maps\mp\gametypes\_hud_message::notifyMessage( notifyData );
-
-	grenadeTypePrimary = "frag_grenade_mp";
-
-	if ( isDefined( level.ac130player ) && isDefined( attacker ) && level.ac130player == attacker )
-		level notify( "ai_crawling", self );
-	
-	if ( self _hasPerk( "specialty_finalstand" ) )
-	{
-		self.lastStandParams = lastStandParams;
-		self.inFinalStand = true;
-		
-		weaponList = self GetWeaponsListExclusives();
-		foreach ( weapon in weaponList )
-			self takeWeapon( weapon );
-		
-		self _disableUsability();
-
-		self thread enableLastStandWeapons();
-		self thread lastStandTimer( 20, true );		
-	}
-	else if ( self _hasPerk( "specialty_c4death" ) )
-	{
-		self.lastStandParams = lastStandParams;
-
-		self takeAllWeapons();
-		self giveWeapon( "c4death_mp", 0, false );
-		self switchToWeapon( "c4death_mp" );
-		self _disableUsability();
-		self.inC4Death = true;
-		
-		//self thread dieAfterTime( 7 );
-		self thread lastStandTimer( 20, false );	
-		self thread detonateOnUse();
-		self thread detonateOnDeath();	
-	}
-	else if ( level.dieHardMode )
-	{	
-		self.lastStandParams = lastStandParams;
-		self thread enableLastStandWeapons();
-		self thread lastStandTimer( 20, false );
-		self _disableUsability();
-	}
-	else // normal last stand
-	{
-		self.lastStandParams = lastStandParams;
-		
-		pistolWeapon = undefined;
-		
-		weaponsList = self GetWeaponsListPrimaries();
-		foreach ( weapon in weaponsList )
-		{
-			if ( maps\mp\gametypes\_weapons::isSideArm( weapon ) )
-				pistolWeapon = weapon;			
-		}
-			
-		if ( !isDefined( pistolWeapon ) )
-		{
-			pistolWeapon = "iw5_usp45_mp";
-			self _giveWeapon( pistolWeapon );
-		}
-	
-		self giveMaxAmmo( pistolWeapon );
-		self DisableWeaponSwitch();
-		self _disableUsability();
-		
-		if ( !self _hasPerk("specialty_laststandoffhand") )
-			self DisableOffhandWeapons();
-				
-		self switchToWeapon( pistolWeapon );
-		
-		self thread lastStandTimer( 10, false );
-	}
-}
-
-dieAfterTime( time )
-{
-	self endon( "death" );
-	self endon( "disconnect" );
-	self endon( "joined_team" );
-	level endon( "game_ended" );
-	
-	wait ( time );
-	self.useLastStandParams = true;
-	//self _suicide();
-}
-
-detonateOnUse()
-{
-	self endon( "death" );
-	self endon( "disconnect" );
-	self endon( "joined_team" );
-	level endon( "game_ended" );
-	
-	self waittill( "detonate" );
-	self.useLastStandParams = true;
-	self c4DeathDetonate();
-}
-
-detonateOnDeath()
-{
-	self endon( "detonate" );
-	self endon( "disconnect" );
-	self endon( "joined_team" );
-	level endon( "game_ended" );
-	
-	self waittill( "death" );
-	self c4DeathDetonate();
-}
-
-c4DeathDetonate()
-{
-	self playSound( "detpack_explo_default" );
-	self.c4DeathEffect = playFX( level.c4Death, self.origin );
-	RadiusDamage( self.origin, 400, 100, 100, self );
-	
-	if ( isAlive( self ) )
-		self _suicide();
-}
-
-enableLastStandWeapons()
-{
-	self endon( "death" );
-	self endon( "disconnect" );
-	level endon( "game_ended" );
-
-	self freezeControlsWrapper( true );
-	wait .30;
-	
-	self freezeControlsWrapper( false );
-}
-
-lastStandTimer( delay, isFinalStand )
-{
-	self endon( "death" );
-	self endon( "disconnect" );
-	self endon( "revive");
-	level endon( "game_ended" );
-	
-	level notify ( "player_last_stand" );
-	
-	self thread lastStandWaittillDeath();
-	
-	self.lastStand = true;
-	
-	if ( !isFinalStand && !level.dieHardMode && ( !isDefined( self.inC4Death ) || !self.inC4Death ) )
-	{
-		//self thread lastStandAllowSuicide();
-		self setLowerMessage( "last_stand", &"PLATFORM_COWARDS_WAY_OUT", undefined, undefined, undefined, undefined, undefined, undefined, true );
-		self thread lastStandKeepOverlay();
-	}
-	
-	if ( level.dieHardMode == 1 && level.dieHardMode != 2 )
-	{
-		reviveEnt = spawn( "script_model", self.origin );
-		reviveEnt setModel( "tag_origin" );
-		reviveEnt setCursorHint( "HINT_NOICON" );
-		reviveEnt setHintString( &"PLATFORM_REVIVE" );
-
-		reviveEnt reviveSetup( self );
-		reviveEnt endon ( "death" );
-
-		reviveIcon = newTeamHudElem( self.team );
-		reviveIcon setShader( "waypoint_revive", 8, 8 );
-		reviveIcon setWaypoint( true, true );
-		reviveIcon SetTargetEnt( self );
-		reviveIcon thread destroyOnReviveEntDeath( reviveEnt );
-
-		reviveIcon.color = (0.33, 0.75, 0.24);
-		self playDeathSound();
-		
-		if ( isFinalStand )
-		{
-			wait( delay );
-			
-			if ( self.inFinalStand )
-				self thread lastStandBleedOut( isFinalStand, reviveEnt );
-		}
-		
-		return;
-	}
-	else if( level.dieHardMode == 2 )
-	{
-		self thread lastStandKeepOverlay();
-		reviveEnt = spawn( "script_model", self.origin );
-		reviveEnt setModel( "tag_origin" );
-		reviveEnt setCursorHint( "HINT_NOICON" );
-		reviveEnt setHintString( &"PLATFORM_REVIVE" );
-
-		reviveEnt reviveSetup( self );
-		reviveEnt endon ( "death" );
-
-		reviveIcon = newTeamHudElem( self.team );
-		reviveIcon setShader( "waypoint_revive", 8, 8 );
-		reviveIcon setWaypoint( true, true );
-		reviveIcon SetTargetEnt( self );
-		reviveIcon thread destroyOnReviveEntDeath( reviveEnt );
-
-		reviveIcon.color = (0.33, 0.75, 0.24);
-		self playDeathSound();
-		
-		if ( isFinalStand )
-		{
-			wait( delay );
-			
-			if ( self.inFinalStand )
-				self thread lastStandBleedOut( isFinalStand, reviveEnt );
-		}
-		
-		wait delay / 3;
-		reviveIcon.color = (1.0, 0.64, 0.0);
-		
-		while ( reviveEnt.inUse )
-			wait ( 0.05 );
-		
-		self playDeathSound();	
-		wait delay / 3;
-		reviveIcon.color = (1.0, 0.0, 0.0);
-
-		while ( reviveEnt.inUse )
-			wait ( 0.05 );
-
-		self playDeathSound();
-		wait delay / 3;	
-
-		while ( reviveEnt.inUse )
-			wait ( 0.05 );
-		
-		wait( 0.05 ); 
-		self thread lastStandBleedOut( isFinalStand );
-		return;
-	}
-	
-	self thread lastStandKeepOverlay();
-	wait( delay );
-	self thread lastStandBleedout( isFinalStand );
-
-}
-
-maxHealthOverlay( maxHealth, refresh )
-{
-	self endon( "stop_maxHealthOverlay" );
-	self endon( "revive" );
-	self endon( "death" );
-	
-	for( ;; )
-	{
-		self.health -= 1;
-		self.maxHealth = maxHealth;
-		wait( .05 );
-		self.maxHealth = 50;
-		self.health += 1;
-	
-		wait ( .50 );
-	}	
-}
-
-lastStandBleedOut( reviveOnBleedOut, reviveEnt )
-{
-	//if ( reviveOnBleedOut )
-	//{
-		self.lastStand = undefined;
-		self.inFinalStand = false;
-		self notify( "revive" );
-		self clearLowerMessage( "last_stand" );
-		maps\mp\gametypes\_playerlogic::lastStandRespawnPlayer();
-		
-		if( isDefined( reviveEnt ) )
-			reviveEnt Delete();
-	//}
-	//else
-	//{
-	//	self.useLastStandParams = true;
-	//	self.beingRevived = false;
-	//	//self _suicide();
-	//}
-}
-
-
-lastStandAllowSuicide()
-{
-	self endon( "death" );
-	self endon( "disconnect" );
-	self endon( "game_ended" );
-	self endon( "revive");
-
-	while ( 1 )
-	{
-		if ( self useButtonPressed() )
-		{
-			pressStartTime = gettime();
-			while ( self useButtonPressed() )
-			{
-				wait .05;
-				if ( gettime() - pressStartTime > 700 )
-					break;
-			}
-			if ( gettime() - pressStartTime > 700 )
-				break;
-		}
-		wait .05;
-	}
-
-	self thread lastStandBleedOut( false );
-}
-
-lastStandKeepOverlay()
-{
-	level endon( "game_ended" );
-	self endon( "death" );
-	self endon( "disconnect" );
-	self endon( "revive" );
-
-	// keep the health overlay going by making code think the player is getting damaged
-	while ( !level.gameEnded )
-	{
-		self.health = 2;
-		wait .05;
-		self.health = 1;
-		wait .5;
-	}
-	
-	self.health = self.maxhealth;
-}
-
-
-lastStandWaittillDeath()
-{
-	self endon( "disconnect" );
-	self endon( "revive" );
-	level endon( "game_ended" );
-	self waittill( "death" );
-
-	self clearLowerMessage( "last_stand" );
-	self.lastStand = undefined;
-}
-
-
-mayDoLastStand( sWeapon, sMeansOfDeath, sHitLoc )
-{
-	if ( sMeansOfDeath == "MOD_TRIGGER_HURT" )
-		return false;
-	
-	if ( sMeansOfDeath != "MOD_PISTOL_BULLET" && sMeansOfDeath != "MOD_RIFLE_BULLET" && sMeansOfDeath != "MOD_FALLING" && sMeansOfDeath != "MOD_EXPLOSIVE_BULLET" )
-		return false;
-
-	if ( sMeansOfDeath == "MOD_IMPACT" && sWeapon == "throwingknife_mp" )
-		return false;
-		
-	if ( sMeansOfDeath == "MOD_IMPACT" && ( sWeapon == "m79_mp" || isSubStr(sWeapon, "gl_") ) )
-		return false;
-
-	if ( isHeadShot( sWeapon, sHitLoc, sMeansOfDeath ) )
-		return false;
-	
-	if ( self isUsingRemote() )
-		return false;
-
-	return true;
-}
-
-
-ensureLastStandParamsValidity()
-{
-	// attacker may have become undefined if the player that killed me has disconnected
-	if ( !isDefined( self.lastStandParams.attacker ) )
-		self.lastStandParams.attacker = self;
-}
-
-getHitLocHeight( sHitLoc )
-{
-	switch( sHitLoc )
-	{
-		case "helmet":
-		case "head":
-		case "neck":
-			return 60;
-		case "torso_upper":
-		case "right_arm_upper":
-		case "left_arm_upper":
-		case "right_arm_lower":
-		case "left_arm_lower":
-		case "right_hand":
-		case "left_hand":
-		case "gun":
-			return 48;
-		case "torso_lower":
-			return 40;
-		case "right_leg_upper":
-		case "left_leg_upper":
-			return 32;
-		case "right_leg_lower":
-		case "left_leg_lower":
-			return 10;
-		case "right_foot":
-		case "left_foot":
-			return 5;
-	}
-	return 48;
-}
-
-delayStartRagdoll( ent, sHitLoc, vDir, sWeapon, eInflictor, sMeansOfDeath )
-{
-	if ( isDefined( ent ) )
-	{
-		deathAnim = ent getCorpseAnim();
-		if ( animhasnotetrack( deathAnim, "ignore_ragdoll" ) )
-			return;
-	}
-	
-	if ( isDefined( level.noRagdollEnts ) && level.noRagdollEnts.size )
-	{
-		foreach( noRag in level.noRagdollEnts )
-		{
-			if ( distanceSquared( ent.origin, noRag.origin ) <	65536 ) //256^2
-				return;
-		}
-	}
-
-	wait( 0.2 );
-
-	if ( !isDefined( ent ) )
-		return;
-
-	if ( ent isRagDoll() )
-		return;
-
-	deathAnim = ent getcorpseanim();
-
-	startFrac = 0.35;
-
-	if ( animhasnotetrack( deathAnim, "start_ragdoll" ) )
-	{
-		times = getnotetracktimes( deathAnim, "start_ragdoll" );
-		if ( isDefined( times ) )
-			startFrac = times[ 0 ];
-	}
-
-	waitTime = startFrac * getanimlength( deathAnim );
-	wait( waitTime );
-
-	if ( isDefined( ent ) )
-	{
-		ent startragdoll( 1 );
-	}
-}
-
-
-getMostKilledBy()
-{
-	mostKilledBy = "";
-	killCount = 0;
-
-	killedByNames = getArrayKeys( self.killedBy );
-
-	for ( index = 0; index < killedByNames.size; index++ )
-	{
-		killedByName = killedByNames[ index ];
-		if ( self.killedBy[ killedByName ] <= killCount )
-			continue;
-
-		killCount = self.killedBy[ killedByName ];
-		mostKilleBy = killedByName;
-	}
-
-	return mostKilledBy;
-}
-
-
-getMostKilled()
-{
-	mostKilled = "";
-	killCount = 0;
-
-	killedNames = getArrayKeys( self.killedPlayers );
-
-	for ( index = 0; index < killedNames.size; index++ )
-	{
-		killedName = killedNames[ index ];
-		if ( self.killedPlayers[ killedName ] <= killCount )
-			continue;
-
-		killCount = self.killedPlayers[ killedName ];
-		mostKilled = killedName;
-	}
-
-	return mostKilled;
-}
-
-
-damageShellshockAndRumble( eInflictor, sWeapon, sMeansOfDeath, iDamage, iDFlags, eAttacker )
-{
-	self thread maps\mp\gametypes\_weapons::onWeaponDamage( eInflictor, sWeapon, sMeansOfDeath, iDamage, eAttacker );
-	self PlayRumbleOnEntity( "damage_heavy" );
-}
-
-
-reviveSetup( owner )
-{
-	team = owner.team;
-	
-	self linkTo( owner, "tag_origin" );
-
-	self.owner = owner;
-	self.inUse = false;
-	self makeUsable();
-	self updateUsableByTeam( team );
-	self thread trackTeamChanges( team );
-	
-	self thread reviveTriggerThink( team );
-	
-	self thread deleteOnReviveOrDeathOrDisconnect();
-}
-
-
-deleteOnReviveOrDeathOrDisconnect()
-{
-	self endon ( "death" );
-	
-	self.owner waittill_any ( "death", "disconnect" );
-	
-	self delete();
-}
-
-
-updateUsableByTeam( team )
-{
-	foreach (player in level.players)
-	{
-		if ( team == player.team && player != self.owner )
-			self enablePlayerUse( player );	
-		else
-			self disablePlayerUse( player );	
-	}	
-}
-
-
-trackTeamChanges( team )
-{
-	self endon ( "death" );
-	
-	while ( true )
-	{
-		level waittill ( "joined_team" );
-		
-		self updateUsableByTeam( team );
-	}
-}
-
-
-trackLastStandChanges( team )
-{
-	self endon ( "death" );
-	
-	while ( true )
-	{
-		level waittill ( "player_last_stand" );
-		
-		self updateUsableByTeam( team );
-	}
-}
-
-
-reviveTriggerThink( team )
-{
-	self endon ( "death" );
-	level endon ( "game_ended" );
-	
-	for ( ;; )
-	{
-		self waittill ( "trigger", player );
-		self.owner.beingRevived = true;
-
-		if ( isDefined(player.beingRevived) && player.beingRevived )
-		{
-			self.owner.beingRevived = false;
-			continue;
-		}
-			
-		self makeUnUsable();
-		self.owner freezeControlsWrapper( true );
-
-		revived = self useHoldThink( player );
-		self.owner.beingRevived = false;
-		
-		if ( !isAlive( self.owner ) )
-		{	
-			self delete();
-			return;
-		}
-
-		self.owner freezeControlsWrapper( false );
-			
-		if ( revived )
-		{
-			player thread maps\mp\gametypes\_hud_message::SplashNotifyDelayed( "reviver", 200 );
-			player thread maps\mp\gametypes\_rank::giveRankXP( "reviver", 200 );
-
-			self.owner.lastStand = undefined;
-			self.owner clearLowerMessage( "last_stand" );
-			
-			self.owner.moveSpeedScaler = 1;
-			if( self.owner _hasPerk( "specialty_lightweight" ) )
-				self.owner.moveSpeedScaler = lightWeightScalar();
-			
-			self.owner.maxHealth = 100;
-			
-			self.owner maps\mp\gametypes\_weapons::updateMoveSpeedScale();
-			self.owner maps\mp\gametypes\_playerlogic::lastStandRespawnPlayer();
-
-			self.owner givePerk( "specialty_pistoldeath", false );
-			self.owner.beingRevived = false;
-			
-			self delete();
-			return;
-		}
-			
-		self makeUsable();
-		self updateUsableByTeam( team );
-	}
-}
-
-
-
-/*
-=============
-useHoldThink
-
-Claims the use trigger for player and displays a use bar
-Returns true if the player sucessfully fills the use bar
-=============
-*/
-useHoldThink( player )
-{
-	reviveSpot = spawn( "script_origin", self.origin );
-	reviveSpot hide();	
-	player playerLinkTo( reviveSpot );		
-	player PlayerLinkedOffsetEnable();
-	
-	player _disableWeapon();
-	
-	self.curProgress = 0;
-	self.inUse = true;
-	self.useRate = 0;
-	self.useTime = 3000;
-	
-	player thread personalUseBar( self );
-	
-	result = useHoldThinkLoop( player );
-	
-	if ( isDefined( player ) && isReallyAlive( player ) )
-	{
-		player Unlink();
-		player _enableWeapon();
-	}
-
-	if ( isDefined( result ) && result )
-	{
-		self.owner thread maps\mp\gametypes\_hud_message::playerCardSplashNotify( "revived", player );
-		self.owner.inlaststand = false;
-		return true;
-	}
-	
-	self.inUse = false;
-	reviveSpot Delete();	
-	return false;
-}
-
-
-personalUseBar( object )
-{
-	useBar = self createPrimaryProgressBar();
-	useBarText = self createPrimaryProgressBarText();
-	useBarText setText( &"MPUI_REVIVING" );
-
-	objUseBar = object.owner createPrimaryProgressBar();
-	objUseBarText = object.owner createPrimaryProgressBarText();
-	objUseBarText setText( &"MPUI_BEING_REVIVED" );
-
-	lastRate = -1;
-	while ( isReallyAlive( self ) && isDefined( object ) && object.inUse && !level.gameEnded && isDefined( self ) )
-	{
-		if ( lastRate != object.useRate )
-		{
-			if( object.curProgress > object.useTime)
-				object.curProgress = object.useTime;
-				
-			useBar updateBar( object.curProgress / object.useTime, (1000 / object.useTime) * object.useRate );
-			objUseBar updateBar( object.curProgress / object.useTime, (1000 / object.useTime) * object.useRate );
-
-			if ( !object.useRate )
-			{
-				useBar hideElem();
-				useBarText hideElem();
-
-				objUseBar hideElem();
-				objUseBarText hideElem();
-			}
-			else
-			{
-				useBar showElem();
-				useBarText showElem();
-
-				objUseBar showElem();
-				objUseBarText showElem();
-			}
-		}	
-		lastRate = object.useRate;
-		wait ( 0.05 );
-	}
-	
-	// when the players disconnect the hudElems are destroyed automatically
-	if ( isDefined( useBar ) )
-		useBar destroyElem();
-	if ( isDefined( useBarText ) )
-		useBarText destroyElem();
-
-	if ( isDefined( objUseBar ) )
-		objUseBar destroyElem();
-	if ( isDefined( objUseBarText ) )
-		objUseBarText destroyElem();
-}
-
-
-useHoldThinkLoop( player )
-{
-	level endon ( "game_ended" );
-	self.owner endon( "death" );
-	self.owner endon( "disconnect" );
-
-	while( isReallyAlive( player ) && player useButtonPressed() && self.curProgress < self.useTime  )
-	{
-		self.curProgress += (66 * self.useRate);
-		self.useRate = 1; /* * player.objectiveScaler;*/
-
-		if ( self.curProgress >= self.useTime )
-		{
-			self.inUse = false;
-			
-			return isReallyAlive( player );
-		}
-		
-		wait 0.05;
-	}
-	
-	return false;
-}
-
-
-Callback_KillingBlow( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, psOffsetTime )
-{
-	if ( isDefined(self.lastDamageWasFromEnemy) && self.lastDamageWasFromEnemy && iDamage >= self.health && isDefined( self.combatHigh ) && self.combatHigh == "specialty_endgame" )
-	{
-		//self maps\mp\killstreaks\_killstreaks::setAdrenaline( 0 );
-		self givePerk( "specialty_endgame", false );
-		return false;
-	}
-	
-	return true;
-}
-
-
-emitFallDamage( iDamage )
-{
-	PhysicsExplosionSphere( self.origin, 64, 64, 1 );
-	
-	// get the entities we landed on
-	damageEnts = [];
-	for ( testAngle = 0; testAngle < 360; testAngle += 30 )
-	{
-		xOffset = cos( testAngle ) * 16;
-		yOffset = sin( testAngle ) * 16;
-
-		traceData = bulletTrace( self.origin + (xOffset, yOffset, 4), self.origin + (xOffset,yOffset,-6), true, self );
-		//thread drawLine( self.origin + (xOffset, yOffset, 4), self.origin + (xOffset,yOffset,-6), 10.0 );
-		
-		if ( isDefined( traceData["entity"] ) && isDefined( traceData["entity"].targetname ) && (traceData["entity"].targetname == "destructible_vehicle" || traceData["entity"].targetname == "destructible_toy") )
-			damageEnts[damageEnts.size] = traceData["entity"];
-	}
-
-	if ( damageEnts.size )
-	{
-		damageOwner = spawn( "script_origin", self.origin );
-		damageOwner hide();
-		damageOwner.type = "soft_landing";
-		damageOwner.destructibles = damageEnts;
-		radiusDamage( self.origin, 64, 100, 100, damageOwner );
-
-		wait ( 0.1 );	
-		damageOwner delete();
-	}
-}
-
-drawLine( start, end, timeSlice )
-{
-	drawTime = int(timeSlice * 15);
-	for( time = 0; time < drawTime; time++ )
-	{
-		line( start, end, (1,0,0),false, 1 );
-		wait ( 0.05 );
-	}
-}
-
-isFlankKill( victim, attacker )
-{
-	victimForward = anglestoforward( victim.angles );
-	victimForward = ( victimForward[0], victimForward[1], 0 );
-	victimForward = VectorNormalize( victimForward );
-
-	attackDirection = victim.origin - attacker.origin;
-	attackDirection = ( attackDirection[0], attackDirection[1], 0 ); 
-	attackDirection = VectorNormalize( attackDirection );
-
-	dotProduct = VectorDot( victimForward, attackDirection );
-	if ( dotProduct > 0 ) // 0 = cos( 90 ), 180 degree arc total
-		return true;
-	else
-		return false;
-}
-
-_obituary( victim, attacker, sWeapon, sMeansOfDeath )
-{
-	victimTeam = victim.team;
-	
-	foreach ( player in level.players )
-	{
-		playerTeam = player.team;
-		if ( playerTeam == "spectator" )
-			player iPrintLn( &"MP_OBITUARY_NEUTRAL", attacker.name, victim.name );
-		else if ( playerTeam == victimTeam )
-			player iPrintLn( &"MP_OBITUARY_ENEMY", attacker.name, victim.name );
-		else
-			player iPrintLn( &"MP_OBITUARY_FRIENDLY", attacker.name, victim.name );
-	}
-}
-
-
-logPrintPlayerDeath( lifeId, attacker, iDamage, sMeansOfDeath, sWeapon, sPrimaryWeapon, sHitLoc )
-{
-	// create a lot of redundant data for the log print
-	lpselfnum = self getEntityNumber();
-	lpselfname = self.name;
-	lpselfteam = self.team;
-	lpselfguid = self.guid;
-
-	if ( isPlayer( attacker ) )
-	{
-		lpattackGuid = attacker.guid;
-		lpattackname = attacker.name;
-		lpattackerteam = attacker.team;
-		lpattacknum = attacker getEntityNumber();
-		attackerString = attacker getXuid() + "(" + lpattackname + ")";
-	}
-	else
-	{
-		lpattackGuid = "";
-		lpattackname = "";
-		lpattackerteam = "world";
-		lpattacknum = -1;
-		attackerString = "none";
-	}
-
-	logPrint( "K;" + lpselfguid + ";" + lpselfnum + ";" + lpselfteam + ";" + lpselfname + ";" + lpattackguid + ";" + lpattacknum + ";" + lpattackerteam + ";" + lpattackname + ";" + sWeapon + ";" + iDamage + ";" + sMeansOfDeath + ";" + sHitLoc + "\n" );
-}
-
-
-destroyOnReviveEntDeath( reviveEnt )
-{
-	reviveEnt waittill ( "death" );
-	
-	self destroy();
-}
-
-
-gamemodeModifyPlayerDamage( victim, eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc )
-{
-	if ( isDefined( eAttacker ) && isPlayer( eAttacker ) && isAlive( eAttacker ) )
-	{
-		if ( level.matchRules_damageMultiplier )
-			iDamage *= level.matchRules_damageMultiplier;
-			
-		if ( level.matchRules_vampirism )
-			eAttacker.health = int( min( float( eAttacker.maxHealth ), float( eAttacker.health + 20 ) ) );
-	}
-
-	return iDamage;
+                    if ( !maps\mp\_utility::_id_2829( var_3 ) && var_12.pers["cur_kill_streak_for_nuke"] == var_7 )
+                    {
+                        var_12 thread maps\mp\killstreaks\_killstreaks::givekillstreak( "nuke", 0, 1, var_12, 1 );
+                        var_12 thread maps\mp\gametypes\_hud_message::killstreaksplashnotify( "nuke", var_7 );
+                    }
+                }
+
+                continue;
+            }
+
+            var_12.pers["assistsToKill"] = 0;
+        }
+
+        self.attackers = [];
+    }
+}
+
+isplayerweapon( var_0 )
+{
+    if ( weaponclass( var_0 ) == "non-player" )
+        return 0;
+
+    if ( weaponclass( var_0 ) == "turret" )
+        return 0;
+
+    if ( weaponinventorytype( var_0 ) == "primary" || weaponinventorytype( var_0 ) == "altmode" )
+        return 1;
+
+    return 0;
+}
+
+callback_playerkilled( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8 )
+{
+    _id_2CDB( var_0, var_1, self, var_2, var_3, var_4, var_5, var_6, var_7, var_8, 0 );
+}
+
+queueshieldforremoval( var_0 )
+{
+    var_1 = 5;
+
+    if ( !isdefined( level._id_2CD7 ) )
+        level._id_2CD7 = [];
+
+    if ( level._id_2CD7.size >= var_1 )
+    {
+        var_2 = level._id_2CD7.size - 1;
+        level._id_2CD7[0] delete();
+
+        for ( var_3 = 0; var_3 < var_2; var_3++ )
+            level._id_2CD7[var_3] = level._id_2CD7[var_3 + 1];
+
+        level._id_2CD7[var_2] = undefined;
+    }
+
+    level._id_2CD7[level._id_2CD7.size] = var_0;
+}
+
+_id_2CD8( var_0, var_1 )
+{
+    var_2 = "weapon_riot_shield_mp";
+
+    if ( !isdefined( self.hasriotshieldhidden ) || self.hasriotshieldhidden == 0 )
+        self detachshieldmodel( var_2, "tag_weapon_left" );
+
+    self._id_2CD9 = 0;
+    self._id_2CDA = 0;
+}
+
+_id_2CDB( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10 )
+{
+    var_2 endon( "spawned" );
+    var_2 notify( "killed_player" );
+
+    if ( isdefined( var_1 ) )
+        var_1.assistedsuicide = undefined;
+
+    if ( !isdefined( var_2.idflags ) )
+    {
+        if ( var_4 == "MOD_SUICIDE" )
+            var_2.idflags = 0;
+        else if ( var_4 == "MOD_GRENADE" && issubstr( var_5, "frag_grenade" ) && var_3 == 100000 )
+            var_2.idflags = 0;
+        else if ( var_5 == "nuke_mp" )
+            var_2.idflags = 0;
+        else if ( level.friendlyfire >= 2 )
+            var_2.idflags = 0;
+        else
+        {
+
+        }
+    }
+
+    if ( var_2._id_2CDA )
+        var_2 _id_2CD8( var_3, var_4 );
+
+    if ( !var_10 )
+    {
+        if ( isdefined( var_2.endgame ) )
+        {
+            if ( isdefined( level.nukedetonated ) )
+                self visionsetnakedforplayer( level.nukevisionset, 2 );
+            else
+                self visionsetnakedforplayer( "", 2 );
+        }
+        else
+        {
+            if ( isdefined( level.nukedetonated ) )
+                self visionsetnakedforplayer( level.nukevisionset, 0 );
+            else
+                self visionsetnakedforplayer( "", 0 );
+
+            var_2 thermalvisionoff();
+        }
+    }
+    else
+    {
+        var_2.fauxdead = 1;
+        self notify( "death" );
+    }
+
+    if ( game["state"] == "postgame" )
+        return;
+
+    var_11 = 0;
+
+    if ( !isplayer( var_0 ) && isdefined( var_0.primaryweapon ) )
+        var_12 = var_0.primaryweapon;
+    else if ( isdefined( var_1 ) && isplayer( var_1 ) && var_1 getcurrentprimaryweapon() != "none" )
+        var_12 = var_1 getcurrentprimaryweapon();
+    else if ( issubstr( var_5, "alt_" ) )
+        var_12 = getsubstr( var_5, 4, var_5.size );
+    else
+        var_12 = undefined;
+
+    if ( isdefined( var_2.uselaststandparams ) || isdefined( var_2._id_2847 ) && var_4 == "MOD_SUICIDE" )
+    {
+        var_2 _id_2D43();
+        var_2.uselaststandparams = undefined;
+        var_0 = var_2._id_2847.einflictor;
+        var_1 = var_2._id_2847.attacker;
+        var_3 = var_2._id_2847._id_2CDE;
+        var_4 = var_2._id_2847.smeansofdeath;
+        var_5 = var_2._id_2847.sweapon;
+        var_12 = var_2._id_2847.sprimaryweapon;
+        var_6 = var_2._id_2847.vdir;
+        var_7 = var_2._id_2847.shitloc;
+        var_11 = ( gettime() - var_2._id_2847._id_2848 ) / 1000;
+        var_2._id_2847 = undefined;
+    }
+
+    if ( ( !isdefined( var_1 ) || var_1.classname == "trigger_hurt" || var_1.classname == "worldspawn" || var_1 == var_2 ) && isdefined( self.attackers ) )
+    {
+        var_13 = undefined;
+
+        foreach ( var_15 in self.attackers )
+        {
+            if ( !isdefined( var_15 ) )
+                continue;
+
+            if ( !isdefined( var_2.attackerdata[var_15._id_192B].damage ) )
+                continue;
+
+            if ( var_15 == var_2 || level._id_26D9 && var_15.team == var_2.team )
+                continue;
+
+            if ( var_2.attackerdata[var_15._id_192B]._id_2CE4 + 2500 < gettime() && ( var_1 != var_2 && ( isdefined( var_2.laststand ) && var_2.laststand ) ) )
+                continue;
+
+            if ( var_2.attackerdata[var_15._id_192B].damage > 1 && !isdefined( var_13 ) )
+            {
+                var_13 = var_15;
+                continue;
+            }
+
+            if ( isdefined( var_13 ) && var_2.attackerdata[var_15._id_192B].damage > var_2.attackerdata[var_13._id_192B].damage )
+                var_13 = var_15;
+        }
+
+        if ( isdefined( var_13 ) )
+        {
+            var_1 = var_13;
+            var_1.assistedsuicide = 1;
+            var_5 = var_2.attackerdata[var_13._id_192B].weapon;
+            var_6 = var_2.attackerdata[var_13._id_192B].vdir;
+            var_7 = var_2.attackerdata[var_13._id_192B].shitloc;
+            var_8 = var_2.attackerdata[var_13._id_192B].psoffsettime;
+            var_4 = var_2.attackerdata[var_13._id_192B].smeansofdeath;
+            var_3 = var_2.attackerdata[var_13._id_192B].damage;
+            var_12 = var_2.attackerdata[var_13._id_192B].sprimaryweapon;
+            var_0 = var_1;
+        }
+    }
+    else if ( isdefined( var_1 ) )
+        var_1.assistedsuicide = undefined;
+
+    if ( isheadshot( var_5, var_7, var_4, var_1 ) )
+        var_4 = "MOD_HEAD_SHOT";
+    else if ( var_4 != "MOD_MELEE" && !isdefined( var_2.nuked ) )
+        var_2 maps\mp\_utility::playdeathsound();
+
+    var_17 = _id_2CC0( var_2, var_1 );
+
+    if ( isdefined( var_1 ) )
+    {
+        if ( var_1.code_classname == "script_vehicle" && isdefined( var_1.owner ) )
+            var_1 = var_1.owner;
+
+        if ( var_1.code_classname == "misc_turret" && isdefined( var_1.owner ) )
+        {
+            if ( isdefined( var_1.vehicle ) )
+                var_1.vehicle notify( "killedPlayer", var_2 );
+
+            var_1 = var_1.owner;
+        }
+
+        if ( var_1.code_classname == "script_model" && isdefined( var_1.owner ) )
+        {
+            var_1 = var_1.owner;
+
+            if ( !_id_2CC0( var_2, var_1 ) && var_1 != var_2 )
+                var_1 notify( "crushed_enemy" );
+        }
+    }
+
+    var_2 maps\mp\gametypes\_weapons::dropscavengerfordeath( var_1 );
+    var_2 maps\mp\gametypes\_weapons::dropweaponfordeath( var_1 );
+
+    if ( !var_10 )
+    {
+        var_2.sessionstate = "dead";
+        var_2.statusicon = "hud_status_dead";
+    }
+
+    var_2 maps\mp\gametypes\_playerlogic::removefromalivecount();
+
+    if ( !isdefined( var_2.switching_teams ) )
+    {
+        var_2 maps\mp\_utility::_id_26FB( "deaths", 1 );
+        var_2.deaths = var_2 maps\mp\_utility::getpersstat( "deaths" );
+        var_2 maps\mp\_utility::updatepersratio( "kdRatio", "kills", "deaths" );
+        var_2 maps\mp\gametypes\_persistence::_id_26D8( "round", "deaths", var_2.deaths );
+        var_2 maps\mp\_utility::incplayerstat( "deaths", 1 );
+    }
+
+    if ( isdefined( var_1 ) && isplayer( var_1 ) )
+        var_1 _id_2CF0( var_2 );
+
+    obituary( var_2, var_1, var_5, var_4 );
+    var_18 = 0;
+    var_19 = maps\mp\_utility::_id_28D8();
+    var_2 _id_2D55( var_19, var_1, var_3, var_4, var_5, var_12, var_7 );
+    var_2 maps\mp\_matchdata::_id_28B6( var_19 );
+    var_2 maps\mp\_matchdata::_id_28CF( var_19, var_1, var_3, var_4, var_5, var_12, var_7 );
+
+    if ( var_4 == "MOD_MELEE" )
+    {
+        if ( issubstr( var_5, "riotshield" ) )
+        {
+            var_1 maps\mp\_utility::incplayerstat( "shieldkills", 1 );
+
+            if ( !maps\mp\_utility::matchmakinggame() )
+                var_2 maps\mp\_utility::incplayerstat( "shielddeaths", 1 );
+        }
+        else
+            var_1 maps\mp\_utility::incplayerstat( "knifekills", 1 );
+    }
+
+    if ( var_2 _id_2CBE() )
+        _id_2CC4();
+    else if ( !isplayer( var_1 ) || isplayer( var_1 ) && var_4 == "MOD_FALLING" )
+        _id_2CC5( var_1, var_19, var_4, var_7 );
+    else if ( var_1 == var_2 )
+        handlesuicidedeath( var_4, var_7 );
+    else if ( var_17 )
+    {
+        if ( !isdefined( var_2.nuked ) )
+            _id_2CC8( var_1 );
+    }
+    else
+    {
+        if ( var_4 == "MOD_GRENADE" && var_0 == var_1 )
+            _id_2D2E( var_2, var_1, var_0, var_5, var_3, ( 0, 0, 0 ), var_6, var_7, var_8, var_4 );
+
+        var_18 = 1;
+        handlenormaldeath( var_19, var_1, var_0, var_5, var_4 );
+        var_2 thread maps\mp\gametypes\_missions::_id_2CE6( var_0, var_1, var_3, var_4, var_5, var_12, var_7, var_1._id_2A99 );
+        var_2.pers["cur_death_streak"]++;
+
+        if ( !maps\mp\_utility::getgametypenumlives() && !maps\mp\_utility::matchmakinggame() )
+            var_2 maps\mp\_utility::_id_2AAA( "deathstreak", var_2.pers["cur_death_streak"] );
+
+        if ( isplayer( var_1 ) && var_2 maps\mp\_utility::_id_2763() )
+            var_1 thread maps\mp\_utility::teamplayercardsplash( "callout_killed_juggernaut", var_1 );
+    }
+
+    var_20 = 0;
+    var_21 = undefined;
+
+    if ( isdefined( self._id_2CE7 ) )
+    {
+        var_20 = 1;
+        var_21 = self._id_2CE7;
+        self._id_2CE7 = undefined;
+    }
+
+    if ( isplayer( var_1 ) && var_1 != self && ( !level._id_26D9 || level._id_26D9 && self.team != var_1.team ) )
+    {
+        if ( var_20 && isdefined( var_21 ) )
+            var_22 = var_21;
+        else
+            var_22 = self.lastdroppableweapon;
+
+        thread maps\mp\gametypes\_gamelogic::trackleaderboarddeathstats( var_22, var_4 );
+        var_1 thread maps\mp\gametypes\_gamelogic::trackattackerleaderboarddeathstats( var_5, var_4 );
+    }
+
+    var_2.wasswitchingteamsforonplayerkilled = undefined;
+
+    if ( isdefined( var_2.switching_teams ) )
+        var_2.wasswitchingteamsforonplayerkilled = 1;
+
+    var_2 resetplayervariables();
+    var_2.lastattacker = var_1;
+    var_2.lastdeathpos = var_2.origin;
+    var_2._id_1DEF = gettime();
+    var_2._id_2B0E = 0;
+    var_2._id_2B13 = 0;
+    var_2.sameshotdamage = 0;
+
+    if ( maps\mp\killstreaks\_killstreaks::_id_2CEC( var_2._id_2CCD ) )
+        var_2 maps\mp\killstreaks\_killstreaks::resetadrenaline();
+
+    if ( var_10 )
+    {
+        var_18 = 0;
+        var_9 = var_2 playerforcedeathanim( var_0, var_4, var_5, var_7, var_6 );
+    }
+
+    var_2.body = var_2 cloneplayer( var_9 );
+
+    if ( var_10 )
+        var_2 playerhide();
+
+    if ( var_2 isonladder() || var_2 ismantling() || !var_2 isonground() || isdefined( var_2.nuked ) )
+        var_2.body startragdoll();
+
+    if ( !isdefined( var_2.switching_teams ) )
+        thread maps\mp\gametypes\_deathicons::adddeathicon( var_2.body, var_2, var_2.team, 5.0 );
+
+    thread delaystartragdoll( var_2.body, var_7, var_6, var_5, var_0, var_4 );
+    var_2 thread [[ level._id_2CED ]]( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_19 );
+
+    if ( isplayer( var_1 ) )
+        var_23 = var_1 getentitynumber();
+    else
+        var_23 = -1;
+
+    var_24 = var_2 getkillcamentity( var_1, var_0, var_5 );
+    var_25 = -1;
+    var_26 = 0;
+
+    if ( isdefined( var_24 ) )
+    {
+        var_25 = var_24 getentitynumber();
+        var_26 = var_24.birthtime;
+
+        if ( !isdefined( var_26 ) )
+            var_26 = 0;
+    }
+
+    // retropack: scr_forcekillcam forces the killcam (the PC script has this check in a developer-only block)
+    if ( getdvarint( "scr_forcekillcam" ) != 0 )
+        var_18 = 1;
+
+    if ( var_4 != "MOD_SUICIDE" && !( !isdefined( var_1 ) || var_1.classname == "trigger_hurt" || var_1.classname == "worldspawn" || var_1 == var_2 ) )
+        _id_2CFF( 5.0, var_2, var_1, var_23, var_25, var_26, var_5, var_11, var_8 );
+
+    var_2 setplayerdata( "killCamHowKilled", 0 );
+
+    switch ( var_4 )
+    {
+        case "MOD_HEAD_SHOT":
+            var_2 setplayerdata( "killCamHowKilled", 1 );
+            break;
+        default:
+            break;
+    }
+
+    if ( !var_10 )
+    {
+        if ( !level._id_2B9C && !level._id_2B9B && var_18 )
+        {
+            if ( var_2 maps\mp\_utility::_id_27AF( "specialty_copycat" ) && isdefined( var_2.pers["copyCatLoadout"] ) )
+            {
+                var_2 thread maps\mp\gametypes\_killcam::_id_2BA9( var_1 );
+                wait 1.0;
+            }
+        }
+
+        wait 0.25;
+        var_2 thread maps\mp\gametypes\_killcam::cancelkillcamonuse();
+        wait 0.25;
+        self._id_2AFC = gettime() + 1000;
+        var_27 = maps\mp\gametypes\_playerlogic::_id_2B00( 1 );
+
+        if ( var_27 < 1 )
+            var_27 = 1;
+
+        var_2 thread maps\mp\gametypes\_playerlogic::predictabouttospawnplayerovertime( var_27 );
+        wait 1.0;
+        var_2 notify( "death_delay_finished" );
+    }
+
+    var_28 = ( gettime() - var_2._id_1DEF ) / 1000;
+    self._id_2AFC = gettime();
+
+    if ( !( isdefined( var_2._id_2B29 ) && var_2._id_2B29 ) && var_18 && level._id_2B9B && game["state"] == "playing" && !var_2 maps\mp\_utility::isusingremote() && !level._id_2B9C )
+    {
+        var_29 = !( maps\mp\_utility::getgametypenumlives() && !var_2.pers["lives"] );
+        var_27 = maps\mp\gametypes\_playerlogic::_id_2B00( 1 );
+        var_30 = var_29 && var_27 <= 0;
+
+        if ( !var_29 )
+        {
+            var_27 = -1;
+            level notify( "player_eliminated", var_2 );
+        }
+
+        var_2 maps\mp\gametypes\_killcam::_id_2B9B( var_23, var_25, var_26, var_5, var_28 + var_11, var_8, var_27, maps\mp\gametypes\_gamelogic::_id_2CEE(), var_1, var_2 );
+    }
+
+    if ( game["state"] != "playing" )
+    {
+        if ( !level._id_2B9C )
+        {
+            var_2.sessionstate = "dead";
+            var_2 maps\mp\_utility::_id_2B28();
+        }
+
+        return;
+    }
+
+    if ( maps\mp\_utility::_id_2B5F( var_2._id_2AD8 ) )
+        var_2 thread maps\mp\gametypes\_playerlogic::spawnclient();
+}
+
+_id_2CEF()
+{
+    if ( level.diehardmode != 1 )
+        return 0;
+
+    if ( !maps\mp\_utility::getgametypenumlives() )
+        return 0;
+
+    if ( level._id_2B7C[self.team] > 0 )
+        return 0;
+
+    foreach ( var_1 in level.players )
+    {
+        if ( !isalive( var_1 ) )
+            continue;
+
+        if ( var_1.team != self.team )
+            continue;
+
+        if ( var_1 == self )
+            continue;
+
+        if ( !var_1._id_2B2D )
+            return 0;
+    }
+
+    foreach ( var_1 in level.players )
+    {
+        if ( !isalive( var_1 ) )
+            continue;
+
+        if ( var_1.team != self.team )
+            continue;
+
+        if ( var_1._id_2B2D && var_1 != self )
+            var_1 _id_2D3D( 0 );
+    }
+
+    return 1;
+}
+
+_id_2CF0( var_0 )
+{
+    if ( maps\mp\_utility::matchmakinggame() )
+        return;
+
+    var_1 = 0;
+    var_2 = undefined;
+
+    if ( isdefined( var_0.attackerdata ) && var_0.attackerdata.size > 1 )
+    {
+        foreach ( var_4 in var_0.attackerdata )
+        {
+            if ( var_4.damage > var_1 )
+            {
+                var_1 = var_4.damage;
+                var_2 = var_4._id_2CF1;
+            }
+        }
+
+        if ( isdefined( var_2 ) && var_2 != self )
+            maps\mp\_utility::incplayerstat( "killsteals", 1 );
+    }
+}
+
+initfinalkillcam()
+{
+    level._id_2CF3 = [];
+    level.finalkillcam_victim = [];
+    level._id_2CF5 = [];
+    level.finalkillcam_attackernum = [];
+    level._id_2CF7 = [];
+    level._id_2CF8 = [];
+    level._id_2CF9 = [];
+    level.finalkillcam_deathtimeoffset = [];
+    level._id_2CFB = [];
+    level.finalkillcam_timerecorded = [];
+    level._id_2CFD = [];
+    level._id_2CF3["axis"] = undefined;
+    level.finalkillcam_victim["axis"] = undefined;
+    level._id_2CF5["axis"] = undefined;
+    level.finalkillcam_attackernum["axis"] = undefined;
+    level._id_2CF7["axis"] = undefined;
+    level._id_2CF8["axis"] = undefined;
+    level._id_2CF9["axis"] = undefined;
+    level.finalkillcam_deathtimeoffset["axis"] = undefined;
+    level._id_2CFB["axis"] = undefined;
+    level.finalkillcam_timerecorded["axis"] = undefined;
+    level._id_2CFD["axis"] = undefined;
+    level._id_2CF3["allies"] = undefined;
+    level.finalkillcam_victim["allies"] = undefined;
+    level._id_2CF5["allies"] = undefined;
+    level.finalkillcam_attackernum["allies"] = undefined;
+    level._id_2CF7["allies"] = undefined;
+    level._id_2CF8["allies"] = undefined;
+    level._id_2CF9["allies"] = undefined;
+    level.finalkillcam_deathtimeoffset["allies"] = undefined;
+    level._id_2CFB["allies"] = undefined;
+    level.finalkillcam_timerecorded["allies"] = undefined;
+    level._id_2CFD["allies"] = undefined;
+    level._id_2CF3["none"] = undefined;
+    level.finalkillcam_victim["none"] = undefined;
+    level._id_2CF5["none"] = undefined;
+    level.finalkillcam_attackernum["none"] = undefined;
+    level._id_2CF7["none"] = undefined;
+    level._id_2CF8["none"] = undefined;
+    level._id_2CF9["none"] = undefined;
+    level.finalkillcam_deathtimeoffset["none"] = undefined;
+    level._id_2CFB["none"] = undefined;
+    level.finalkillcam_timerecorded["none"] = undefined;
+    level._id_2CFD["none"] = undefined;
+    level._id_2CFE = undefined;
+}
+
+_id_2CFF( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8 )
+{
+    if ( level._id_26D9 && isdefined( var_2.team ) )
+    {
+        level._id_2CF3[var_2.team] = var_0;
+        level.finalkillcam_victim[var_2.team] = var_1;
+        level._id_2CF5[var_2.team] = var_2;
+        level.finalkillcam_attackernum[var_2.team] = var_3;
+        level._id_2CF7[var_2.team] = var_4;
+        level._id_2CF8[var_2.team] = var_5;
+        level._id_2CF9[var_2.team] = var_6;
+        level.finalkillcam_deathtimeoffset[var_2.team] = var_7;
+        level._id_2CFB[var_2.team] = var_8;
+        level.finalkillcam_timerecorded[var_2.team] = maps\mp\_utility::_id_2D00();
+        level._id_2CFD[var_2.team] = maps\mp\_utility::_id_2D00();
+    }
+
+    level._id_2CF3["none"] = var_0;
+    level.finalkillcam_victim["none"] = var_1;
+    level._id_2CF5["none"] = var_2;
+    level.finalkillcam_attackernum["none"] = var_3;
+    level._id_2CF7["none"] = var_4;
+    level._id_2CF8["none"] = var_5;
+    level._id_2CF9["none"] = var_6;
+    level.finalkillcam_deathtimeoffset["none"] = var_7;
+    level._id_2CFB["none"] = var_8;
+    level.finalkillcam_timerecorded["none"] = maps\mp\_utility::_id_2D00();
+    level._id_2CFD["none"] = maps\mp\_utility::_id_2D00();
+}
+
+_id_2D01()
+{
+    level._id_2CF3["axis"] = undefined;
+    level.finalkillcam_victim["axis"] = undefined;
+    level._id_2CF5["axis"] = undefined;
+    level.finalkillcam_attackernum["axis"] = undefined;
+    level._id_2CF7["axis"] = undefined;
+    level._id_2CF8["axis"] = undefined;
+    level._id_2CF9["axis"] = undefined;
+    level.finalkillcam_deathtimeoffset["axis"] = undefined;
+    level._id_2CFB["axis"] = undefined;
+    level.finalkillcam_timerecorded["axis"] = undefined;
+    level._id_2CFD["axis"] = undefined;
+    level._id_2CF3["allies"] = undefined;
+    level.finalkillcam_victim["allies"] = undefined;
+    level._id_2CF5["allies"] = undefined;
+    level.finalkillcam_attackernum["allies"] = undefined;
+    level._id_2CF7["allies"] = undefined;
+    level._id_2CF8["allies"] = undefined;
+    level._id_2CF9["allies"] = undefined;
+    level.finalkillcam_deathtimeoffset["allies"] = undefined;
+    level._id_2CFB["allies"] = undefined;
+    level.finalkillcam_timerecorded["allies"] = undefined;
+    level._id_2CFD["allies"] = undefined;
+    level._id_2CF3["none"] = undefined;
+    level.finalkillcam_victim["none"] = undefined;
+    level._id_2CF5["none"] = undefined;
+    level.finalkillcam_attackernum["none"] = undefined;
+    level._id_2CF7["none"] = undefined;
+    level._id_2CF8["none"] = undefined;
+    level._id_2CF9["none"] = undefined;
+    level.finalkillcam_deathtimeoffset["none"] = undefined;
+    level._id_2CFB["none"] = undefined;
+    level.finalkillcam_timerecorded["none"] = undefined;
+    level._id_2CFD["none"] = undefined;
+    level._id_2CFE = undefined;
+}
+
+_id_2D02()
+{
+    level waittill( "round_end_finished" );
+    level._id_2B9C = 1;
+    var_0 = "none";
+
+    if ( isdefined( level._id_2CFE ) )
+        var_0 = level._id_2CFE;
+
+    var_1 = level._id_2CF3[var_0];
+    var_2 = level.finalkillcam_victim[var_0];
+    var_3 = level._id_2CF5[var_0];
+    var_4 = level.finalkillcam_attackernum[var_0];
+    var_5 = level._id_2CF7[var_0];
+    var_6 = level._id_2CF8[var_0];
+    var_7 = level._id_2CF9[var_0];
+    var_8 = level.finalkillcam_deathtimeoffset[var_0];
+    var_9 = level._id_2CFB[var_0];
+    var_10 = level.finalkillcam_timerecorded[var_0];
+    var_11 = level._id_2CFD[var_0];
+
+    if ( !isdefined( var_2 ) || !isdefined( var_3 ) )
+    {
+        level._id_2B9C = 0;
+        level notify( "final_killcam_done" );
+        return;
+    }
+
+    var_12 = 15;
+    var_13 = var_11 - var_10;
+
+    if ( var_13 > var_12 )
+    {
+        level._id_2B9C = 0;
+        level notify( "final_killcam_done" );
+        return;
+    }
+
+    if ( isdefined( var_3 ) )
+    {
+        var_3._id_2D03 = 1;
+
+        if ( level.gametype == "conf" && isdefined( level._id_2CF5[var_3.team] ) && level._id_2CF5[var_3.team] == var_3 )
+        {
+            var_3 maps\mp\gametypes\_missions::processchallenge( "ch_theedge" );
+
+            if ( isdefined( var_3._id_2A99["revenge"] ) )
+                var_3 maps\mp\gametypes\_missions::processchallenge( "ch_moneyshot" );
+
+            if ( isdefined( var_3._id_2AA5 ) && var_3._id_2AA5 )
+                var_3 maps\mp\gametypes\_missions::processchallenge( "ch_lastresort" );
+
+            if ( isdefined( var_2 ) && isdefined( var_2._id_2D22 ) && isdefined( var_2._id_2D22["stickKill"] ) && var_2._id_2D22["stickKill"] )
+                var_3 maps\mp\gametypes\_missions::processchallenge( "ch_stickman" );
+
+            if ( isdefined( var_2.attackerdata[var_3._id_192B] ) && isdefined( var_2.attackerdata[var_3._id_192B].smeansofdeath ) && isdefined( var_2.attackerdata[var_3._id_192B].weapon ) && issubstr( var_2.attackerdata[var_3._id_192B].smeansofdeath, "MOD_MELEE" ) && issubstr( var_2.attackerdata[var_3._id_192B].weapon, "riotshield_mp" ) )
+                var_3 maps\mp\gametypes\_missions::processchallenge( "ch_owned" );
+
+            switch ( level._id_2CF9[var_3.team] )
+            {
+                case "artillery_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_finishingtouch" );
+                    break;
+                case "stealth_bomb_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_technokiller" );
+                    break;
+                case "pavelow_minigun_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_transformer" );
+                    break;
+                case "sentry_minigun_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_absentee" );
+                    break;
+                case "ac130_25mm_mp":
+                case "ac130_40mm_mp":
+                case "ac130_105mm_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_deathfromabove" );
+                    break;
+                case "remotemissile_projectile_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_dronekiller" );
+                    break;
+                case "cobra_20mm_mp":
+                    var_3 maps\mp\gametypes\_missions::processchallenge( "ch_og" );
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    var_14 = ( gettime() - var_2._id_1DEF ) / 1000;
+
+    foreach ( var_16 in level.players )
+    {
+        var_16 closepopupmenu();
+        var_16 closeingamemenu();
+
+        if ( isdefined( level.nukedetonated ) )
+            var_16 visionsetnakedforplayer( level.nukevisionset, 0 );
+        else
+            var_16 visionsetnakedforplayer( "", 0 );
+
+        var_16.killcamentitylookat = var_2 getentitynumber();
+
+        if ( ( var_16 != var_2 || ( !maps\mp\_utility::_id_26EC() || maps\mp\_utility::_id_2B08() ) ) && var_16 maps\mp\_utility::_id_27AF( "specialty_copycat" ) )
+            var_16 maps\mp\_utility::_id_282E( "specialty_copycat" );
+
+        var_16 thread maps\mp\gametypes\_killcam::_id_2B9B( var_4, var_5, var_6, var_7, var_14 + var_8, var_9, 0, 12, var_3, var_2 );
+    }
+
+    wait 0.1;
+
+    while ( _id_2D04() )
+        wait 0.05;
+
+    level notify( "final_killcam_done" );
+    level._id_2B9C = 0;
+}
+
+_id_2D04()
+{
+    foreach ( var_1 in level.players )
+    {
+        if ( isdefined( var_1._id_2B9B ) )
+            return 1;
+    }
+
+    return 0;
+}
+
+resetplayervariables()
+{
+    self._id_2A90 = [];
+    self.switching_teams = undefined;
+    self.joining_team = undefined;
+    self.leaving_team = undefined;
+    self.pers["cur_kill_streak"] = 0;
+    self.pers["cur_kill_streak_for_nuke"] = 0;
+    maps\mp\gametypes\_gameobjects::detachusemodels();
+}
+
+getkillcamentity( var_0, var_1, var_2 )
+{
+    if ( !isdefined( var_1 ) || var_1 == var_0 )
+        return undefined;
+
+    switch ( var_2 )
+    {
+        case "airdrop_trap_explosive_mp":
+        case "osprey_minigun_mp":
+        case "littlebird_guard_minigun_mp":
+        case "apache_minigun_mp":
+        case "pavelow_minigun_mp":
+        case "stealth_bomb_mp":
+        case "artillery_mp":
+        case "bouncingbetty_mp":
+        case "bomb_site_mp":
+            return var_1._id_2897;
+        case "sam_projectile_mp":
+            if ( isdefined( var_1.samturret ) && isdefined( var_1.samturret._id_2897 ) )
+                return var_1.samturret._id_2897;
+
+            break;
+        case "ims_projectile_mp":
+            if ( isdefined( var_0 ) && isdefined( var_0.imskillcament ) )
+                return var_0.imskillcament;
+
+            break;
+        case "none":
+            if ( isdefined( var_1.targetname ) && var_1.targetname == "care_package" )
+                return var_1._id_2897;
+
+            break;
+        case "ugv_turret_mp":
+        case "osprey_player_minigun_mp":
+        case "remote_turret_mp":
+        case "remotemissile_projectile_mp":
+        case "ac130_25mm_mp":
+        case "ac130_40mm_mp":
+        case "ac130_105mm_mp":
+            return undefined;
+    }
+
+    if ( var_1.classname == "script_origin" || var_1.classname == "script_model" || var_1.classname == "script_brushmodel" )
+    {
+        if ( isdefined( var_1._id_2897 ) && !var_0 _id_2D09() )
+            return var_1._id_2897;
+        else
+            return undefined;
+    }
+
+    return var_1;
+}
+
+_id_2D09()
+{
+    if ( !isdefined( self ) )
+        return 0;
+
+    if ( isdefined( level._id_18CC ) && self == level._id_18CC )
+        return 1;
+
+    if ( isdefined( level._id_18CD ) && isdefined( level._id_18CD.gunner ) && self == level._id_18CD.gunner )
+        return 1;
+
+    if ( isdefined( level.remote_mortar ) && isdefined( level.remote_mortar.owner ) && self == level.remote_mortar.owner )
+        return 1;
+
+    if ( isdefined( self._id_2D0B ) && self._id_2D0B )
+        return 1;
+
+    if ( isdefined( self._id_2D0C ) && self._id_2D0C )
+        return 1;
+
+    return 0;
+}
+
+_id_2D0D( var_0, var_1, var_2, var_3, var_4 )
+{
+    var_5 = [];
+    var_5[0] = 2;
+    var_5[1] = 3;
+    var_5[2] = 5;
+    var_5[3] = 7;
+
+    if ( !getdvarint( "scr_hitloc_debug" ) )
+        return;
+
+    if ( !isdefined( var_0.hitlocinited ) )
+    {
+        for ( var_6 = 0; var_6 < 6; var_6++ )
+            var_0 setclientdvar( "ui_hitloc_" + var_6, "" );
+
+        var_0.hitlocinited = 1;
+    }
+
+    if ( level._id_26CC || !isplayer( var_0 ) )
+        return;
+
+    var_7 = 6;
+
+    if ( !isdefined( var_0.damageinfo ) )
+    {
+        var_0.damageinfo = [];
+
+        for ( var_6 = 0; var_6 < var_7; var_6++ )
+        {
+            var_0.damageinfo[var_6] = spawnstruct();
+            var_0.damageinfo[var_6].damage = 0;
+            var_0.damageinfo[var_6].hitloc = "";
+            var_0.damageinfo[var_6]._id_2D10 = 0;
+            var_0.damageinfo[var_6]._id_2D11 = 0;
+            var_0.damageinfo[var_6].colorindex = 0;
+        }
+
+        var_0.damageinfocolorindex = 0;
+        var_0._id_2D14 = undefined;
+    }
+
+    for ( var_6 = var_7 - 1; var_6 > 0; var_6-- )
+    {
+        var_0.damageinfo[var_6].damage = var_0.damageinfo[var_6 - 1].damage;
+        var_0.damageinfo[var_6].hitloc = var_0.damageinfo[var_6 - 1].hitloc;
+        var_0.damageinfo[var_6]._id_2D10 = var_0.damageinfo[var_6 - 1]._id_2D10;
+        var_0.damageinfo[var_6]._id_2D11 = var_0.damageinfo[var_6 - 1]._id_2D11;
+        var_0.damageinfo[var_6].colorindex = var_0.damageinfo[var_6 - 1].colorindex;
+    }
+
+    var_0.damageinfo[0].damage = var_2;
+    var_0.damageinfo[0].hitloc = var_3;
+    var_0.damageinfo[0]._id_2D10 = var_4 & level.idflags_penetration;
+    var_0.damageinfo[0]._id_2D11 = var_1 maps\mp\_utility::_id_2763();
+
+    if ( isdefined( var_0._id_2D14 ) && var_0._id_2D14 != var_1 )
+    {
+        var_0.damageinfocolorindex++;
+
+        if ( var_0.damageinfocolorindex == var_5.size )
+            var_0.damageinfocolorindex = 0;
+    }
+
+    var_0._id_2D14 = var_1;
+    var_0.damageinfo[0].colorindex = var_0.damageinfocolorindex;
+
+    for ( var_6 = 0; var_6 < var_7; var_6++ )
+    {
+        var_8 = "^" + var_5[var_0.damageinfo[var_6].colorindex];
+
+        if ( var_0.damageinfo[var_6].hitloc != "" )
+        {
+            var_9 = var_8 + var_0.damageinfo[var_6].hitloc;
+
+            if ( var_0.damageinfo[var_6]._id_2D10 )
+                var_9 = var_9 + " (BP)";
+
+            if ( var_0.damageinfo[var_6]._id_2D11 )
+                var_9 = var_9 + " (Jugg)";
+
+            var_0 setclientdvar( "ui_hitloc_" + var_6, var_9 );
+        }
+
+        var_0 setclientdvar( "ui_hitloc_damage_" + var_6, var_8 + var_0.damageinfo[var_6].damage );
+    }
+}
+
+_id_2D15()
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    self notify( "giveRecentShieldXP" );
+    self endon( "giveRecentShieldXP" );
+    self._id_2B31++;
+    wait 20.0;
+    self._id_2B31 = 0;
+}
+
+_id_2D16( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10 )
+{
+    if ( !maps\mp\_utility::isreallyalive( var_2 ) )
+        return;
+
+    if ( isdefined( var_1 ) && var_1.classname == "script_origin" && isdefined( var_1.type ) && var_1.type == "soft_landing" )
+        return;
+
+    if ( var_6 == "killstreak_emp_mp" )
+        return;
+
+    if ( var_6 == "bouncingbetty_mp" && !maps\mp\gametypes\_weapons::_id_28A2( var_0, var_2 ) )
+        return;
+
+    if ( var_6 == "bouncingbetty_mp" && ( var_2 getstance() == "crouch" || var_2 getstance() == "prone" ) )
+        var_3 = int( var_3 / 2 );
+
+    if ( var_6 == "xm25_mp" && var_5 == "MOD_IMPACT" )
+        var_3 = 95;
+
+    if ( var_6 == "emp_grenade_mp" && var_5 != "MOD_IMPACT" )
+        var_2 notify( "emp_grenaded", var_1 );
+
+    if ( isdefined( level._id_2732 ) )
+        return;
+
+    if ( var_5 == "MOD_FALLING" )
+        var_2 thread emitfalldamage( var_3 );
+
+    // retropack: a melee hit does 1 damage
+    if ( var_5 == "MOD_MELEE" )
+        var_3 = 1;
+
+    if ( var_5 == "MOD_EXPLOSIVE_BULLET" && var_3 != 1 )
+    {
+        var_3 = var_3 * getdvarfloat( "scr_explBulletMod" );
+        var_3 = int( var_3 );
+    }
+
+    if ( isdefined( var_1 ) && var_1.classname == "worldspawn" )
+        var_1 = undefined;
+
+    if ( isdefined( var_1 ) && isdefined( var_1.gunner ) )
+        var_1 = var_1.gunner;
+
+    var_11 = isdefined( var_1 ) && !isdefined( var_1.gunner ) && ( var_1.classname == "script_vehicle" || var_1.classname == "misc_turret" || var_1.classname == "script_model" );
+    var_12 = level._id_26D9 && isdefined( var_1 ) && var_2 != var_1 && isdefined( var_1.team ) && ( var_2.pers["team"] == var_1.team || isdefined( var_1.teamchangedthisframe ) );
+    var_13 = isdefined( var_1 ) && isdefined( var_0 ) && isdefined( var_2 ) && isplayer( var_1 ) && var_1 == var_0 && var_1 == var_2;
+
+    if ( var_13 )
+        return;
+
+    var_14 = 0.0;
+
+    if ( var_4 & level._id_2D17 )
+    {
+        var_14 = 0.0;
+        var_3 = 0.0;
+    }
+    else if ( var_9 == "shield" )
+    {
+        if ( var_12 && level.friendlyfire == 0 )
+            return;
+
+        if ( var_5 == "MOD_PISTOL_BULLET" || var_5 == "MOD_RIFLE_BULLET" || var_5 == "MOD_EXPLOSIVE_BULLET" && !var_12 )
+        {
+            if ( isplayer( var_1 ) )
+            {
+                var_1.lastattackedshieldplayer = var_2;
+                var_1.lastattackedshieldtime = gettime();
+            }
+
+            var_2 notify( "shield_blocked" );
+
+            if ( maps\mp\_utility::_id_2CC3( var_6 ) )
+                var_15 = 25;
+            else
+                var_15 = maps\mp\perks\_perks::_id_297C( var_2, var_1, var_3, var_5, var_6, var_7, var_8, var_9 );
+
+            var_2.shielddamage = var_2.shielddamage + var_15;
+
+            if ( !maps\mp\_utility::_id_2CC3( var_6 ) || common_scripts\utility::cointoss() )
+                var_2.shieldbullethits++;
+
+            if ( var_2.shieldbullethits >= level.riotshieldxpbullets )
+            {
+                if ( self._id_2B31 > 4 )
+                    var_16 = int( 50 / self._id_2B31 );
+                else
+                    var_16 = 50;
+
+                var_2 thread maps\mp\gametypes\_rank::_id_2AB3( "shield_damage", var_16 );
+                var_2 thread _id_2D15();
+                var_2 thread maps\mp\gametypes\_missions::genericchallenge( "shield_damage", var_2.shielddamage );
+                var_2 thread maps\mp\gametypes\_missions::genericchallenge( "shield_bullet_hits", var_2.shieldbullethits );
+                var_2.shielddamage = 0;
+                var_2.shieldbullethits = 0;
+            }
+        }
+
+        if ( var_4 & level._id_2D18 )
+        {
+            if ( !var_12 )
+                var_2 thread maps\mp\gametypes\_missions::genericchallenge( "shield_explosive_hits", 1 );
+
+            var_9 = "none";
+
+            if ( !( var_4 & level._id_2D19 ) )
+                var_3 = var_3 * 0.0;
+        }
+        else if ( var_4 & level.idflags_shield_explosive_splash )
+        {
+            if ( isdefined( var_0 ) && isdefined( var_0._id_2890 ) && var_0._id_2890 == var_2 )
+                var_3 = 151;
+
+            var_2 thread maps\mp\gametypes\_missions::genericchallenge( "shield_explosive_hits", 1 );
+            var_9 = "none";
+        }
+        else
+            return;
+    }
+    else if ( var_5 == "MOD_MELEE" && issubstr( var_6, "riotshield" ) )
+    {
+        if ( !( var_12 && level.friendlyfire == 0 ) )
+        {
+            var_14 = 0.0;
+            var_2 stunplayer( 0.0 );
+        }
+    }
+
+    if ( isdefined( var_0 ) && isdefined( var_0._id_2890 ) && var_0._id_2890 == var_2 )
+        var_3 = 151;
+
+    if ( !var_12 )
+        var_3 = maps\mp\perks\_perks::_id_297C( var_2, var_1, var_3, var_5, var_6, var_7, var_8, var_9 );
+
+    if ( isdefined( level._id_2D1B ) )
+        var_3 = [[ level._id_2D1B ]]( var_2, var_1, var_3, var_5, var_6, var_7, var_8, var_9 );
+
+    if ( !var_3 )
+        return 0;
+
+    var_2.idflags = var_4;
+    var_2._id_2D1C = gettime();
+
+    if ( game["state"] == "postgame" )
+        return;
+
+    if ( var_2.sessionteam == "spectator" )
+        return;
+
+    if ( isdefined( var_2.candocombat ) && !var_2.candocombat )
+        return;
+
+    if ( isdefined( var_1 ) && isplayer( var_1 ) && isdefined( var_1.candocombat ) && !var_1.candocombat )
+        return;
+
+    if ( var_11 && var_12 )
+    {
+        if ( var_5 == "MOD_CRUSH" )
+        {
+            var_2 maps\mp\_utility::_suicide();
+            return;
+        }
+
+        if ( !level.friendlyfire )
+            return;
+    }
+
+    if ( !isdefined( var_8 ) )
+        var_4 = var_4 | level._id_2D1E;
+
+    var_17 = 0;
+
+    if ( var_2.health == var_2.maxhealth && ( !isdefined( var_2.laststand ) || !var_2.laststand ) || !isdefined( var_2.attackers ) && !isdefined( var_2.laststand ) )
+    {
+        var_2.attackers = [];
+        var_2.attackerdata = [];
+    }
+
+    if ( isheadshot( var_6, var_9, var_5, var_1 ) )
+        var_5 = "MOD_HEAD_SHOT";
+
+    if ( maps\mp\gametypes\_tweakables::_id_270D( "game", "onlyheadshots" ) )
+    {
+        if ( var_5 == "MOD_PISTOL_BULLET" || var_5 == "MOD_RIFLE_BULLET" || var_5 == "MOD_EXPLOSIVE_BULLET" )
+            return;
+        else if ( var_5 == "MOD_HEAD_SHOT" )
+        {
+            if ( var_2 maps\mp\_utility::_id_2763() )
+                var_3 = 75;
+            else
+                var_3 = 150;
+        }
+    }
+
+    if ( var_6 == "none" && isdefined( var_0 ) )
+    {
+        if ( isdefined( var_0.destructible_type ) && issubstr( var_0.destructible_type, "vehicle_" ) )
+            var_6 = "destructible_car";
+    }
+
+    if ( gettime() < var_2.spawntime + level.killstreakspawnshield )
+    {
+        var_18 = int( max( var_2.health / 4, 1 ) );
+
+        if ( var_3 >= var_18 && maps\mp\_utility::_id_2829( var_6 ) )
+            var_3 = var_18;
+    }
+
+    if ( !( var_4 & level.idflags_no_protection ) )
+    {
+        if ( !level._id_26D9 && var_11 && isdefined( var_1.owner ) && var_1.owner == var_2 )
+        {
+            if ( var_5 == "MOD_CRUSH" )
+                var_2 maps\mp\_utility::_suicide();
+
+            return;
+        }
+
+        if ( ( issubstr( var_5, "MOD_GRENADE" ) || issubstr( var_5, "MOD_EXPLOSIVE" ) || issubstr( var_5, "MOD_PROJECTILE" ) ) && isdefined( var_0 ) && isdefined( var_1 ) )
+        {
+            if ( var_2 != var_1 && var_0.classname == "grenade" && var_2._id_2B36 + 3500 > gettime() && isdefined( var_2.lastspawnpoint ) && distance( var_0.origin, var_2.lastspawnpoint.origin ) < 250 )
+                return;
+
+            var_2._id_2D22 = [];
+            var_2._id_2D22["damageTime"] = gettime();
+            var_2._id_2D22["damageId"] = var_0 getentitynumber();
+            var_2._id_2D22["returnToSender"] = 0;
+            var_2._id_2D22["counterKill"] = 0;
+            var_2._id_2D22["chainKill"] = 0;
+            var_2._id_2D22["cookedKill"] = 0;
+            var_2._id_2D22["throwbackKill"] = 0;
+            var_2._id_2D22["suicideGrenadeKill"] = 0;
+            var_2._id_2D22["weapon"] = var_6;
+            var_19 = issubstr( var_6, "frag_" );
+
+            if ( var_1 != var_2 )
+            {
+                if ( ( issubstr( var_6, "c4_" ) || issubstr( var_6, "claymore_" ) ) && isdefined( var_1 ) && isdefined( var_0.owner ) )
+                {
+                    var_2._id_2D22["returnToSender"] = var_0.owner == var_2;
+                    var_2._id_2D22["counterKill"] = isdefined( var_0._id_27A4 );
+                    var_2._id_2D22["chainKill"] = isdefined( var_0.waschained );
+                    var_2._id_2D22["bulletPenetrationKill"] = isdefined( var_0.wasdamagedfrombulletpenetration );
+                    var_2._id_2D22["cookedKill"] = 0;
+                }
+
+                if ( isdefined( var_1._id_2B5A ) && var_1._id_2B5A >= gettime() - 50 && var_19 )
+                    var_2._id_2D22["suicideGrenadeKill"] = 1;
+            }
+
+            if ( var_19 )
+            {
+                var_2._id_2D22["cookedKill"] = isdefined( var_0._id_2851 );
+                var_2._id_2D22["throwbackKill"] = isdefined( var_0.threwback );
+            }
+
+            var_2._id_2D22["stickKill"] = isdefined( var_0.isstuck ) && var_0.isstuck == "enemy";
+            var_2._id_2D22["stickFriendlyKill"] = isdefined( var_0.isstuck ) && var_0.isstuck == "friendly";
+
+            if ( isplayer( var_1 ) && var_1 != self )
+                maps\mp\gametypes\_gamelogic::_id_2D23( var_0, var_1, var_6 );
+        }
+
+        if ( issubstr( var_5, "MOD_IMPACT" ) && ( var_6 == "m320_mp" || issubstr( var_6, "gl" ) || issubstr( var_6, "gp25" ) || var_6 == "xm25_mp" ) )
+        {
+            if ( isplayer( var_1 ) && var_1 != self )
+                maps\mp\gametypes\_gamelogic::_id_2D23( var_0, var_1, var_6 );
+        }
+
+        if ( isplayer( var_1 ) && isdefined( var_1.pers["participation"] ) )
+            var_1.pers["participation"]++;
+        else if ( isplayer( var_1 ) )
+            var_1.pers["participation"] = 1;
+
+        var_20 = var_2.health / var_2.maxhealth;
+
+        if ( var_12 )
+        {
+            if ( !maps\mp\_utility::matchmakinggame() && isplayer( var_1 ) )
+                var_1 maps\mp\_utility::incplayerstat( "mostff", 1 );
+
+            if ( level.friendlyfire == 0 || !isplayer( var_1 ) && level.friendlyfire != 1 )
+            {
+                if ( var_6 == "artillery_mp" || var_6 == "stealth_bomb_mp" )
+                    var_2 _id_2D49( var_0, var_6, var_5, var_3, var_4, var_1 );
+
+                return;
+            }
+            else if ( level.friendlyfire == 1 )
+            {
+                if ( var_3 < 1 )
+                    var_3 = 1;
+
+                if ( var_2 maps\mp\_utility::_id_2763() )
+                    var_3 = maps\mp\perks\_perks::_id_297C( var_2, var_1, var_3, var_5, var_6, var_7, var_8, var_9 );
+
+                var_2.lastdamagewasfromenemy = 0;
+                var_2 finishplayerdamagewrapper( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10, var_14 );
+            }
+            else if ( level.friendlyfire == 2 && maps\mp\_utility::isreallyalive( var_1 ) )
+            {
+                var_3 = int( var_3 * 0.5 );
+
+                if ( var_3 < 1 )
+                    var_3 = 1;
+
+                var_1.lastdamagewasfromenemy = 0;
+                var_1.friendlydamage = 1;
+                var_1 finishplayerdamagewrapper( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10, var_14 );
+                var_1.friendlydamage = undefined;
+            }
+            else if ( level.friendlyfire == 3 && maps\mp\_utility::isreallyalive( var_1 ) )
+            {
+                var_3 = int( var_3 * 0.5 );
+
+                if ( var_3 < 1 )
+                    var_3 = 1;
+
+                var_2.lastdamagewasfromenemy = 0;
+                var_1.lastdamagewasfromenemy = 0;
+                var_2 finishplayerdamagewrapper( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10, var_14 );
+
+                if ( maps\mp\_utility::isreallyalive( var_1 ) )
+                {
+                    var_1.friendlydamage = 1;
+                    var_1 finishplayerdamagewrapper( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10, var_14 );
+                    var_1.friendlydamage = undefined;
+                }
+            }
+
+            var_17 = 1;
+        }
+        else
+        {
+            if ( var_3 < 1 )
+                var_3 = 1;
+
+            if ( isdefined( var_1 ) && isplayer( var_1 ) )
+                _id_2D2E( var_2, var_1, var_0, var_6, var_3, var_7, var_8, var_9, var_10, var_5 );
+
+            if ( var_5 == "MOD_EXPLOSIVE" || var_5 == "MOD_GRENADE_SPLASH" && var_3 < var_2.health )
+                var_2 notify( "survived_explosion", var_1 );
+
+            if ( isdefined( var_1 ) )
+                level._id_2D25 = var_1;
+
+            if ( isdefined( var_1 ) && isplayer( var_1 ) && isdefined( var_6 ) )
+                var_1 thread maps\mp\gametypes\_weapons::checkhit( var_6, var_2 );
+
+            if ( isdefined( var_1 ) && isplayer( var_1 ) && isdefined( var_6 ) && var_1 != var_2 )
+            {
+                var_1 thread maps\mp\_events::_id_2A96( self, var_3, var_6 );
+                var_2._id_2A9F = var_1.origin;
+            }
+            else
+                var_2._id_2A9F = undefined;
+
+            if ( issubstr( var_5, "MOD_GRENADE" ) && isdefined( var_0._id_2851 ) )
+                var_2.wascooked = gettime();
+            else
+                var_2.wascooked = undefined;
+
+            var_2.lastdamagewasfromenemy = isdefined( var_1 ) && var_1 != var_2;
+
+            if ( var_2.lastdamagewasfromenemy )
+                var_1._id_2A95[var_2._id_192B] = gettime();
+
+            var_2 finishplayerdamagewrapper( var_0, var_1, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10, var_14 );
+
+            if ( isdefined( level._id_18CC ) && isdefined( var_1 ) && level._id_18CC == var_1 )
+                level notify( "ai_pain", var_2 );
+
+            var_2 thread maps\mp\gametypes\_missions::playerdamaged( var_0, var_1, var_3, var_5, var_6, var_9 );
+        }
+
+        if ( var_11 && isdefined( var_1.gunner ) )
+            var_21 = var_1.gunner;
+        else
+            var_21 = var_1;
+
+        if ( isdefined( var_21 ) && var_21 != var_2 && var_3 > 0 && ( !isdefined( var_9 ) || var_9 != "shield" ) )
+        {
+            if ( var_4 & level._id_2D17 )
+                var_22 = "stun";
+            else if ( isexplosivedamagemod( var_5 ) && var_2 maps\mp\_utility::_id_27AF( "_specialty_blastshield" ) )
+                var_22 = "hitBodyArmor";
+            else if ( var_2 maps\mp\_utility::_id_27AF( "specialty_combathigh" ) )
+                var_22 = "hitEndGame";
+            else if ( isdefined( var_2.haslightarmor ) )
+                var_22 = "hitLightArmor";
+            else if ( var_2 maps\mp\_utility::_id_2763() )
+                var_22 = "hitJuggernaut";
+            else if ( !shouldweaponfeedback( var_6 ) )
+                var_22 = "none";
+            else
+                var_22 = "standard";
+
+            var_21 thread maps\mp\gametypes\_damagefeedback::updatedamagefeedback( var_22 );
+        }
+
+        maps\mp\gametypes\_gamelogic::sethasdonecombat( var_2, 1 );
+    }
+
+    if ( isdefined( var_1 ) && var_1 != var_2 && !var_17 )
+        level._id_2D28 = 0;
+
+    if ( var_3 > 0 && isdefined( var_1 ) && !var_2 maps\mp\_utility::isusingremote() )
+        var_2 thread maps\mp\gametypes\_shellshock::bloodeffect( var_1.origin );
+
+    if ( var_2.sessionstate != "dead" )
+    {
+        var_23 = var_2 getentitynumber();
+        var_24 = var_2.name;
+        var_25 = var_2.pers["team"];
+        var_26 = var_2._id_192B;
+        var_27 = "";
+
+        if ( isplayer( var_1 ) )
+        {
+            var_28 = var_1 getentitynumber();
+            var_29 = var_1._id_192B;
+            var_30 = var_1.name;
+            var_27 = var_1.pers["team"];
+        }
+        else
+        {
+            var_28 = -1;
+            var_29 = "";
+            var_30 = "";
+            var_27 = "world";
+        }
+
+        logprint( "D;" + var_26 + ";" + var_23 + ";" + var_25 + ";" + var_24 + ";" + var_29 + ";" + var_28 + ";" + var_27 + ";" + var_30 + ";" + var_6 + ";" + var_3 + ";" + var_5 + ";" + var_9 + "\n" );
+    }
+
+    _id_2D0D( var_1, var_2, var_3, var_9, var_4 );
+
+    if ( isdefined( var_1 ) && var_1 != var_2 )
+    {
+        if ( isplayer( var_1 ) )
+            var_1 maps\mp\_utility::incplayerstat( "damagedone", var_3 );
+
+        var_2 maps\mp\_utility::incplayerstat( "damagetaken", var_3 );
+    }
+}
+
+shouldweaponfeedback( var_0 )
+{
+    switch ( var_0 )
+    {
+        case "stealth_bomb_mp":
+        case "artillery_mp":
+            return 0;
+    }
+
+    return 1;
+}
+
+_id_2D2A( var_0, var_1, var_2, var_3, var_4 )
+{
+    if ( var_4 == "MOD_PISTOL_BULLET" || var_4 == "MOD_RIFLE_BULLET" || var_4 == "MOD_HEAD_SHOT" )
+    {
+        if ( distance( var_0.origin, var_1.origin ) > 256 )
+            return;
+
+        var_5 = var_0 getvelocity();
+
+        if ( lengthsquared( var_5 ) < 10 )
+            return;
+
+        var_6 = maps\mp\_utility::findisfacing( var_0, var_1, 25 );
+
+        if ( var_6 )
+            var_0 thread _id_2D2C();
+    }
+}
+
+_id_2D2C( var_0 )
+{
+    self endon( "disconnect" );
+    self endon( "death" );
+    level endon( "game_ended" );
+    self.instutter = 1;
+    self.movespeedscaler = 0.05;
+    maps\mp\gametypes\_weapons::_id_2884();
+    wait 0.5;
+    self.movespeedscaler = 1;
+
+    if ( maps\mp\_utility::_id_27AF( "specialty_lightweight" ) )
+        self.movespeedscaler = maps\mp\_utility::_id_80F2();
+
+    maps\mp\gametypes\_weapons::_id_2884();
+    self.instutter = 0;
+}
+
+_id_2D2E( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9 )
+{
+    if ( !isdefined( var_0.attackerdata ) )
+        var_0.attackerdata = [];
+
+    if ( !isdefined( var_0.attackerdata[var_1._id_192B] ) )
+    {
+        var_0.attackers[var_1._id_192B] = var_1;
+        var_0.attackerdata[var_1._id_192B] = spawnstruct();
+        var_0.attackerdata[var_1._id_192B].damage = 0;
+        var_0.attackerdata[var_1._id_192B]._id_2CF1 = var_1;
+        var_0.attackerdata[var_1._id_192B]._id_2A9C = gettime();
+    }
+
+    if ( maps\mp\gametypes\_weapons::isprimaryweapon( var_3 ) && !maps\mp\gametypes\_weapons::_id_287D( var_3 ) )
+        var_0.attackerdata[var_1._id_192B].isprimary = 1;
+
+    var_0.attackerdata[var_1._id_192B].damage = var_0.attackerdata[var_1._id_192B].damage + var_4;
+    var_0.attackerdata[var_1._id_192B].weapon = var_3;
+    var_0.attackerdata[var_1._id_192B]._id_2D30 = var_5;
+    var_0.attackerdata[var_1._id_192B].vdir = var_6;
+    var_0.attackerdata[var_1._id_192B].shitloc = var_7;
+    var_0.attackerdata[var_1._id_192B].psoffsettime = var_8;
+    var_0.attackerdata[var_1._id_192B].smeansofdeath = var_9;
+    var_0.attackerdata[var_1._id_192B]._id_2CF1 = var_1;
+    var_0.attackerdata[var_1._id_192B]._id_2CE4 = gettime();
+
+    if ( isdefined( var_2 ) && !isplayer( var_2 ) && isdefined( var_2.primaryweapon ) )
+        var_0.attackerdata[var_1._id_192B].sprimaryweapon = var_2.primaryweapon;
+    else if ( isdefined( var_1 ) && isplayer( var_1 ) && var_1 getcurrentprimaryweapon() != "none" )
+        var_0.attackerdata[var_1._id_192B].sprimaryweapon = var_1 getcurrentprimaryweapon();
+    else
+        var_0.attackerdata[var_1._id_192B].sprimaryweapon = undefined;
+}
+
+_id_2D31()
+{
+    self endon( "disconnect" );
+    self endon( "death" );
+    level endon( "game_ended" );
+    wait 1.75;
+    self.attackers = [];
+    self.attackerdata = [];
+}
+
+_id_2D32( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9 )
+{
+    _id_2D16( var_0, var_1, self, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9 );
+}
+
+finishplayerdamagewrapper( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10 )
+{
+    if ( maps\mp\_utility::isusingremote() && var_2 >= self.health && !( var_3 & level._id_2D17 ) )
+    {
+        if ( !isdefined( var_7 ) )
+            var_7 = ( 0, 0, 0 );
+
+        if ( !isdefined( var_1 ) && !isdefined( var_0 ) )
+        {
+            var_1 = self;
+            var_0 = var_1;
+        }
+
+        _id_2CDB( var_0, var_1, self, var_2, var_4, var_5, var_7, var_8, var_9, 0, 1 );
+    }
+    else
+    {
+        if ( !_id_2D50( var_0, var_1, var_2 - var_2 * var_10, var_3, var_4, var_5, var_6, var_7, var_8, var_9 ) )
+            return;
+
+        if ( !isalive( self ) )
+            return;
+
+        self finishplayerdamage( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9, var_10 );
+    }
+
+    if ( var_4 == "MOD_EXPLOSIVE_BULLET" )
+        self shellshock( "damage_mp", getdvarfloat( "scr_csmode" ) );
+
+    _id_2D49( var_0, var_5, var_4, var_2, var_3, var_1 );
+}
+
+_id_2D34( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8 )
+{
+    var_9 = spawnstruct();
+    var_9.einflictor = var_0;
+    var_9.attacker = var_1;
+    var_9._id_2CDE = var_2;
+    var_9._id_2A9F = var_1.origin;
+
+    if ( var_1 == self )
+        var_9.smeansofdeath = "MOD_SUICIDE";
+    else
+        var_9.smeansofdeath = var_3;
+
+    var_9.sweapon = var_4;
+
+    if ( isdefined( var_1 ) && isplayer( var_1 ) && var_1 getcurrentprimaryweapon() != "none" )
+        var_9.sprimaryweapon = var_1 getcurrentprimaryweapon();
+    else
+        var_9.sprimaryweapon = undefined;
+
+    var_9.vdir = var_5;
+    var_9.shitloc = var_6;
+    var_9._id_2848 = gettime();
+    var_10 = _id_2D42( var_4, var_3, var_6 );
+
+    if ( isdefined( self.endgame ) )
+        var_10 = 0;
+
+    if ( level._id_26D9 && isdefined( var_1.team ) && var_1.team == self.team )
+        var_10 = 0;
+
+    if ( !var_10 )
+    {
+        self._id_2847 = var_9;
+        self.uselaststandparams = 1;
+        // retropack: no suicide here
+        // maps\mp\_utility::_suicide();
+    }
+    else
+    {
+        self._id_2B2D = 1;
+        var_11 = spawnstruct();
+
+        if ( maps\mp\_utility::_id_27AF( "specialty_finalstand" ) )
+        {
+            var_11.titletext = game["strings"]["final_stand"];
+            var_11._id_0EB9 = "specialty_finalstand";
+        }
+        else if ( maps\mp\_utility::_id_27AF( "specialty_c4death" ) )
+        {
+            var_11.titletext = game["strings"]["c4_death"];
+            var_11._id_0EB9 = "specialty_c4death";
+        }
+        else
+        {
+            var_11.titletext = game["strings"]["last_stand"];
+            var_11._id_0EB9 = "specialty_pistoldeath";
+        }
+
+        var_11.glowcolor = ( 1, 0, 0 );
+        var_11.sound = "mp_last_stand";
+        var_11.duration = 2.0;
+        // retropack: health is not set to 1
+        // self.health = 1;
+        thread maps\mp\gametypes\_hud_message::_id_0EBE( var_11 );
+        var_12 = "frag_grenade_mp";
+
+        if ( isdefined( level._id_18CC ) && isdefined( var_1 ) && level._id_18CC == var_1 )
+            level notify( "ai_crawling", self );
+
+        if ( maps\mp\_utility::_id_27AF( "specialty_finalstand" ) )
+        {
+            self._id_2847 = var_9;
+            self._id_2AA5 = 1;
+            var_13 = self getweaponslistexclusives();
+
+            foreach ( var_15 in var_13 )
+                self takeweapon( var_15 );
+
+            common_scripts\utility::_disableusability();
+            thread enablelaststandweapons();
+            thread _id_2D3B( 20, 1 );
+        }
+        else if ( maps\mp\_utility::_id_27AF( "specialty_c4death" ) )
+        {
+            self._id_2CE7 = self.lastdroppableweapon;
+            self._id_2847 = var_9;
+            self takeallweapons();
+            self giveweapon( "c4death_mp", 0, 0 );
+            self switchtoweapon( "c4death_mp" );
+            common_scripts\utility::_disableusability();
+            self.inc4death = 1;
+            thread _id_2D3B( 20, 0 );
+            thread detonateonuse();
+            thread detonateondeath();
+        }
+        else
+        {
+            if ( level.diehardmode )
+            {
+                self._id_2847 = var_9;
+                thread enablelaststandweapons();
+                thread _id_2D3B( 20, 0 );
+                common_scripts\utility::_disableusability();
+                return;
+            }
+
+            self._id_2847 = var_9;
+            var_17 = undefined;
+            var_18 = self getweaponslistprimaries();
+
+            foreach ( var_15 in var_18 )
+            {
+                if ( maps\mp\gametypes\_weapons::_id_287D( var_15 ) )
+                    var_17 = var_15;
+            }
+
+            if ( !isdefined( var_17 ) )
+            {
+                var_17 = "iw5_usp45_mp";
+                maps\mp\_utility::_giveweapon( var_17 );
+            }
+
+            self givemaxammo( var_17 );
+            self disableweaponswitch();
+            common_scripts\utility::_disableusability();
+
+            if ( !maps\mp\_utility::_id_27AF( "specialty_laststandoffhand" ) )
+                self disableoffhandweapons();
+
+            self switchtoweapon( var_17 );
+            thread _id_2D3B( 10, 0 );
+        }
+    }
+}
+
+dieaftertime( var_0 )
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    self endon( "joined_team" );
+    level endon( "game_ended" );
+    wait( var_0 );
+    self.uselaststandparams = 1;
+    // retropack: no suicide here
+    // maps\mp\_utility::_suicide();
+}
+
+detonateonuse()
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    self endon( "joined_team" );
+    level endon( "game_ended" );
+    self waittill( "detonate" );
+    self.uselaststandparams = 1;
+    c4deathdetonate();
+}
+
+detonateondeath()
+{
+    self endon( "detonate" );
+    self endon( "disconnect" );
+    self endon( "joined_team" );
+    level endon( "game_ended" );
+    self waittill( "death" );
+    c4deathdetonate();
+}
+
+c4deathdetonate()
+{
+    self playsound( "detpack_explo_default" );
+    self.c4deatheffect = playfx( level._id_17AC, self.origin );
+    radiusdamage( self.origin, 312, 100, 100, self );
+
+    if ( isalive( self ) )
+        maps\mp\_utility::_suicide();
+}
+
+enablelaststandweapons()
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    level endon( "game_ended" );
+    maps\mp\_utility::freezecontrolswrapper( 1 );
+    wait 0.3;
+    maps\mp\_utility::freezecontrolswrapper( 0 );
+}
+
+_id_2D3B( var_0, var_1 )
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    self endon( "revive" );
+    level endon( "game_ended" );
+    level notify( "player_last_stand" );
+    thread _id_2D41();
+    self.laststand = 1;
+
+    if ( !var_1 && !level.diehardmode && ( !isdefined( self.inc4death ) || !self.inc4death ) )
+    {
+        // retropack: no suicide button in last stand (lastStandAllowSuicide)
+        // thread _id_2D3F();
+        maps\mp\_utility::setlowermessage( "last_stand", &"PLATFORM_COWARDS_WAY_OUT", undefined, undefined, undefined, undefined, undefined, undefined, 1 );
+        thread _id_2D40();
+    }
+
+    if ( level.diehardmode == 1 && level.diehardmode != 2 )
+    {
+        var_2 = spawn( "script_model", self.origin );
+        var_2 setmodel( "tag_origin" );
+        var_2 setcursorhint( "HINT_NOICON" );
+        var_2 sethintstring( &"PLATFORM_REVIVE" );
+        var_2 _id_2D4A( self );
+        var_2 endon( "death" );
+        var_3 = newteamhudelem( self.team );
+        var_3 setshader( "waypoint_revive", 8, 8 );
+        var_3 setwaypoint( 1, 1 );
+        var_3 settargetent( self );
+        var_3 thread destroyonreviveentdeath( var_2 );
+        var_3.color = ( 0.33, 0.75, 0.24 );
+        maps\mp\_utility::playdeathsound();
+
+        if ( var_1 )
+        {
+            wait( var_0 );
+
+            if ( self._id_2AA5 )
+                thread _id_2D3D( var_1, var_2 );
+        }
+
+        return;
+    }
+    else if ( level.diehardmode == 2 )
+    {
+        thread _id_2D40();
+        var_2 = spawn( "script_model", self.origin );
+        var_2 setmodel( "tag_origin" );
+        var_2 setcursorhint( "HINT_NOICON" );
+        var_2 sethintstring( &"PLATFORM_REVIVE" );
+        var_2 _id_2D4A( self );
+        var_2 endon( "death" );
+        var_3 = newteamhudelem( self.team );
+        var_3 setshader( "waypoint_revive", 8, 8 );
+        var_3 setwaypoint( 1, 1 );
+        var_3 settargetent( self );
+        var_3 thread destroyonreviveentdeath( var_2 );
+        var_3.color = ( 0.33, 0.75, 0.24 );
+        maps\mp\_utility::playdeathsound();
+
+        if ( var_1 )
+        {
+            wait( var_0 );
+
+            if ( self._id_2AA5 )
+                thread _id_2D3D( var_1, var_2 );
+        }
+
+        wait( var_0 / 3 );
+        var_3.color = ( 1, 0.64, 0 );
+
+        while ( var_2._id_1271 )
+            wait 0.05;
+
+        maps\mp\_utility::playdeathsound();
+        wait( var_0 / 3 );
+        var_3.color = ( 1, 0, 0 );
+
+        while ( var_2._id_1271 )
+            wait 0.05;
+
+        maps\mp\_utility::playdeathsound();
+        wait( var_0 / 3 );
+
+        while ( var_2._id_1271 )
+            wait 0.05;
+
+        wait 0.05;
+        thread _id_2D3D( var_1 );
+        return;
+    }
+
+    thread _id_2D40();
+    wait( var_0 );
+    thread _id_2D3D( var_1 );
+}
+
+_id_2D3C( var_0, var_1 )
+{
+    self endon( "stop_maxHealthOverlay" );
+    self endon( "revive" );
+    self endon( "death" );
+
+    for (;;)
+    {
+        self.health = self.health - 1;
+        self.maxhealth = var_0;
+        wait 0.05;
+        self.maxhealth = 50;
+        self.health = self.health + 1;
+        wait 0.5;
+    }
+}
+
+_id_2D3D( var_0, var_1 )
+{
+    // retropack: the player is always revived at the end of last stand
+    self.laststand = undefined;
+    self._id_2AA5 = 0;
+    self notify( "revive" );
+    maps\mp\_utility::clearlowermessage( "last_stand" );
+    maps\mp\gametypes\_playerlogic::_id_2B11();
+
+    if ( isdefined( var_1 ) )
+        var_1 delete();
+}
+
+_id_2D3F()
+{
+    self endon( "death" );
+    self endon( "disconnect" );
+    self endon( "game_ended" );
+    self endon( "revive" );
+
+    for (;;)
+    {
+        if ( self usebuttonpressed() )
+        {
+            var_0 = gettime();
+
+            while ( self usebuttonpressed() )
+            {
+                wait 0.05;
+
+                if ( gettime() - var_0 > 700 )
+                    break;
+            }
+
+            if ( gettime() - var_0 > 700 )
+                break;
+        }
+
+        wait 0.05;
+    }
+
+    thread _id_2D3D( 0 );
+}
+
+_id_2D40()
+{
+    level endon( "game_ended" );
+    self endon( "death" );
+    self endon( "disconnect" );
+    self endon( "revive" );
+
+    while ( !level.gameended )
+    {
+        self.health = 2;
+        wait 0.05;
+        self.health = 1;
+        wait 0.5;
+    }
+
+    self.health = self.maxhealth;
+}
+
+_id_2D41()
+{
+    self endon( "disconnect" );
+    self endon( "revive" );
+    level endon( "game_ended" );
+    self waittill( "death" );
+    maps\mp\_utility::clearlowermessage( "last_stand" );
+    self.laststand = undefined;
+}
+
+_id_2D42( var_0, var_1, var_2 )
+{
+    if ( var_1 == "MOD_TRIGGER_HURT" )
+        return 0;
+
+    if ( var_1 != "MOD_PISTOL_BULLET" && var_1 != "MOD_RIFLE_BULLET" && var_1 != "MOD_FALLING" && var_1 != "MOD_EXPLOSIVE_BULLET" )
+        return 0;
+
+    if ( var_1 == "MOD_IMPACT" && var_0 == "throwingknife_mp" )
+        return 0;
+
+    if ( var_1 == "MOD_IMPACT" && ( var_0 == "m79_mp" || issubstr( var_0, "gl_" ) ) )
+        return 0;
+
+    if ( isheadshot( var_0, var_2, var_1 ) )
+        return 0;
+
+    if ( maps\mp\_utility::isusingremote() )
+        return 0;
+
+    return 1;
+}
+
+_id_2D43()
+{
+    if ( !isdefined( self._id_2847.attacker ) )
+        self._id_2847.attacker = self;
+}
+
+_id_2D44( var_0 )
+{
+    switch ( var_0 )
+    {
+        case "neck":
+        case "helmet":
+        case "head":
+            return 60;
+        case "gun":
+        case "left_hand":
+        case "right_hand":
+        case "left_arm_lower":
+        case "right_arm_lower":
+        case "left_arm_upper":
+        case "right_arm_upper":
+        case "torso_upper":
+            return 48;
+        case "torso_lower":
+            return 40;
+        case "left_leg_upper":
+        case "right_leg_upper":
+            return 32;
+        case "left_leg_lower":
+        case "right_leg_lower":
+            return 10;
+        case "left_foot":
+        case "right_foot":
+            return 5;
+    }
+
+    return 48;
+}
+
+delaystartragdoll( var_0, var_1, var_2, var_3, var_4, var_5 )
+{
+    if ( isdefined( var_0 ) )
+    {
+        var_6 = var_0 getcorpseanim();
+
+        if ( animhasnotetrack( var_6, "ignore_ragdoll" ) )
+            return;
+    }
+
+    if ( isdefined( level.noragdollents ) && level.noragdollents.size )
+    {
+        foreach ( var_8 in level.noragdollents )
+        {
+            if ( distancesquared( var_0.origin, var_8.origin ) < 65536 )
+                return;
+        }
+    }
+
+    wait 0.2;
+
+    if ( !isdefined( var_0 ) )
+        return;
+
+    if ( var_0 isragdoll() )
+        return;
+
+    var_6 = var_0 getcorpseanim();
+    var_10 = 0.35;
+
+    if ( animhasnotetrack( var_6, "start_ragdoll" ) )
+    {
+        var_11 = getnotetracktimes( var_6, "start_ragdoll" );
+
+        if ( isdefined( var_11 ) )
+            var_10 = var_11[0];
+    }
+
+    var_12 = var_10 * getanimlength( var_6 );
+    wait( var_12 );
+
+    if ( isdefined( var_0 ) )
+        var_0 startragdoll( 1 );
+}
+
+getmostkilledby()
+{
+    var_0 = "";
+    var_1 = 0;
+    var_2 = getarraykeys( self._id_2A91 );
+
+    for ( var_3 = 0; var_3 < var_2.size; var_3++ )
+    {
+        var_4 = var_2[var_3];
+
+        if ( self._id_2A91[var_4] <= var_1 )
+            continue;
+
+        var_1 = self._id_2A91[var_4];
+        var_5 = var_4;
+    }
+
+    return var_0;
+}
+
+_id_2D48()
+{
+    var_0 = "";
+    var_1 = 0;
+    var_2 = getarraykeys( self.killedplayers );
+
+    for ( var_3 = 0; var_3 < var_2.size; var_3++ )
+    {
+        var_4 = var_2[var_3];
+
+        if ( self.killedplayers[var_4] <= var_1 )
+            continue;
+
+        var_1 = self.killedplayers[var_4];
+        var_0 = var_4;
+    }
+
+    return var_0;
+}
+
+_id_2D49( var_0, var_1, var_2, var_3, var_4, var_5 )
+{
+    thread maps\mp\gametypes\_weapons::onweapondamage( var_0, var_1, var_2, var_3, var_5 );
+    self playrumbleonentity( "damage_heavy" );
+}
+
+_id_2D4A( var_0 )
+{
+    var_1 = var_0.team;
+    self linkto( var_0, "tag_origin" );
+    self.owner = var_0;
+    self._id_1271 = 0;
+    self makeusable();
+    _id_2D4C( var_1 );
+    thread _id_2D4D( var_1 );
+    thread revivetriggerthink( var_1 );
+    thread deleteonreviveordeathordisconnect();
+}
+
+deleteonreviveordeathordisconnect()
+{
+    self endon( "death" );
+    self.owner common_scripts\utility::waittill_any( "death", "disconnect" );
+    self delete();
+}
+
+_id_2D4C( var_0 )
+{
+    foreach ( var_2 in level.players )
+    {
+        if ( var_0 == var_2.team && var_2 != self.owner )
+        {
+            self enableplayeruse( var_2 );
+            continue;
+        }
+
+        self disableplayeruse( var_2 );
+    }
+}
+
+_id_2D4D( var_0 )
+{
+    self endon( "death" );
+
+    for (;;)
+    {
+        level waittill( "joined_team" );
+        _id_2D4C( var_0 );
+    }
+}
+
+_id_2D4E( var_0 )
+{
+    self endon( "death" );
+
+    for (;;)
+    {
+        level waittill( "player_last_stand" );
+        _id_2D4C( var_0 );
+    }
+}
+
+revivetriggerthink( var_0 )
+{
+    self endon( "death" );
+    level endon( "game_ended" );
+
+    for (;;)
+    {
+        self waittill( "trigger", var_1 );
+        self.owner._id_2D3E = 1;
+
+        if ( isdefined( var_1._id_2D3E ) && var_1._id_2D3E )
+        {
+            self.owner._id_2D3E = 0;
+            continue;
+        }
+
+        self makeunusable();
+        self.owner maps\mp\_utility::freezecontrolswrapper( 1 );
+        var_2 = _id_2A04( var_1 );
+        self.owner._id_2D3E = 0;
+
+        if ( !isalive( self.owner ) )
+        {
+            self delete();
+            return;
+        }
+
+        self.owner maps\mp\_utility::freezecontrolswrapper( 0 );
+
+        if ( var_2 )
+        {
+            var_1 thread maps\mp\gametypes\_hud_message::_id_2701( "reviver", 200 );
+            var_1 thread maps\mp\gametypes\_rank::_id_2AB3( "reviver", 200 );
+            self.owner.laststand = undefined;
+            self.owner maps\mp\_utility::clearlowermessage( "last_stand" );
+            self.owner.movespeedscaler = 1;
+
+            if ( self.owner maps\mp\_utility::_id_27AF( "specialty_lightweight" ) )
+                self.owner.movespeedscaler = maps\mp\_utility::_id_80F2();
+
+            self.owner.maxhealth = 100;
+            self.owner maps\mp\gametypes\_weapons::_id_2884();
+            self.owner maps\mp\gametypes\_playerlogic::_id_2B11();
+            self.owner maps\mp\_utility::giveperk( "specialty_pistoldeath", 0 );
+            self.owner._id_2D3E = 0;
+            self delete();
+            return;
+        }
+
+        self makeusable();
+        _id_2D4C( var_0 );
+    }
+}
+
+_id_2A04( var_0 )
+{
+    var_1 = spawn( "script_origin", self.origin );
+    var_1 hide();
+    var_0 playerlinkto( var_1 );
+    var_0 playerlinkedoffsetenable();
+    var_0 common_scripts\utility::_disableweapon();
+    self._id_29C1 = 0;
+    self._id_1271 = 1;
+    self.userate = 0;
+    self.usetime = 3000;
+    var_0 thread personalusebar( self );
+    var_2 = _id_2A08( var_0 );
+
+    if ( isdefined( var_0 ) && maps\mp\_utility::isreallyalive( var_0 ) )
+    {
+        var_0 unlink();
+        var_0 common_scripts\utility::_enableweapon();
+    }
+
+    if ( isdefined( var_2 ) && var_2 )
+    {
+        self.owner thread maps\mp\gametypes\_hud_message::playercardsplashnotify( "revived", var_0 );
+        self.owner._id_2B2D = 0;
+        return 1;
+    }
+
+    self._id_1271 = 0;
+    var_1 delete();
+    return 0;
+}
+
+personalusebar( var_0 )
+{
+    var_1 = maps\mp\gametypes\_hud_util::createprimaryprogressbar();
+    var_2 = maps\mp\gametypes\_hud_util::createprimaryprogressbartext();
+    var_2 settext( &"MPUI_REVIVING" );
+    var_3 = var_0.owner maps\mp\gametypes\_hud_util::createprimaryprogressbar();
+    var_4 = var_0.owner maps\mp\gametypes\_hud_util::createprimaryprogressbartext();
+    var_4 settext( &"MPUI_BEING_REVIVED" );
+    var_5 = -1;
+
+    while ( maps\mp\_utility::isreallyalive( self ) && isdefined( var_0 ) && var_0._id_1271 && !level.gameended && isdefined( self ) )
+    {
+        if ( var_5 != var_0.userate )
+        {
+            if ( var_0._id_29C1 > var_0.usetime )
+                var_0._id_29C1 = var_0.usetime;
+
+            var_1 maps\mp\gametypes\_hud_util::updatebar( var_0._id_29C1 / var_0.usetime, 1000 / var_0.usetime * var_0.userate );
+            var_3 maps\mp\gametypes\_hud_util::updatebar( var_0._id_29C1 / var_0.usetime, 1000 / var_0.usetime * var_0.userate );
+
+            if ( !var_0.userate )
+            {
+                var_1 maps\mp\gametypes\_hud_util::hideelem();
+                var_2 maps\mp\gametypes\_hud_util::hideelem();
+                var_3 maps\mp\gametypes\_hud_util::hideelem();
+                var_4 maps\mp\gametypes\_hud_util::hideelem();
+            }
+            else
+            {
+                var_1 maps\mp\gametypes\_hud_util::_id_26BD();
+                var_2 maps\mp\gametypes\_hud_util::_id_26BD();
+                var_3 maps\mp\gametypes\_hud_util::_id_26BD();
+                var_4 maps\mp\gametypes\_hud_util::_id_26BD();
+            }
+        }
+
+        var_5 = var_0.userate;
+        wait 0.05;
+    }
+
+    if ( isdefined( var_1 ) )
+        var_1 maps\mp\gametypes\_hud_util::destroyelem();
+
+    if ( isdefined( var_2 ) )
+        var_2 maps\mp\gametypes\_hud_util::destroyelem();
+
+    if ( isdefined( var_3 ) )
+        var_3 maps\mp\gametypes\_hud_util::destroyelem();
+
+    if ( isdefined( var_4 ) )
+        var_4 maps\mp\gametypes\_hud_util::destroyelem();
+}
+
+_id_2A08( var_0 )
+{
+    level endon( "game_ended" );
+    self.owner endon( "death" );
+    self.owner endon( "disconnect" );
+
+    while ( maps\mp\_utility::isreallyalive( var_0 ) && var_0 usebuttonpressed() && self._id_29C1 < self.usetime )
+    {
+        self._id_29C1 = self._id_29C1 + 50 * self.userate;
+        self.userate = 1;
+
+        if ( self._id_29C1 >= self.usetime )
+        {
+            self._id_1271 = 0;
+            return maps\mp\_utility::isreallyalive( var_0 );
+        }
+
+        wait 0.05;
+    }
+
+    return 0;
+}
+
+_id_2D50( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8, var_9 )
+{
+    if ( isdefined( self.lastdamagewasfromenemy ) && self.lastdamagewasfromenemy && var_2 >= self.health && isdefined( self.combathigh ) && self.combathigh == "specialty_endgame" )
+    {
+        maps\mp\_utility::giveperk( "specialty_endgame", 0 );
+        return 0;
+    }
+
+    return 1;
+}
+
+emitfalldamage( var_0 )
+{
+    physicsexplosionsphere( self.origin, 64, 64, 1 );
+    var_1 = [];
+
+    for ( var_2 = 0; var_2 < 360; var_2 = var_2 + 30 )
+    {
+        var_3 = cos( var_2 ) * 16;
+        var_4 = sin( var_2 ) * 16;
+        var_5 = bullettrace( self.origin + ( var_3, var_4, 4 ), self.origin + ( var_3, var_4, -6 ), 1, self );
+
+        if ( isdefined( var_5["entity"] ) && isdefined( var_5["entity"].targetname ) && ( var_5["entity"].targetname == "destructible_vehicle" || var_5["entity"].targetname == "destructible_toy" ) )
+            var_1[var_1.size] = var_5["entity"];
+    }
+
+    if ( var_1.size )
+    {
+        var_6 = spawn( "script_origin", self.origin );
+        var_6 hide();
+        var_6.type = "soft_landing";
+        var_6.destructibles = var_1;
+        radiusdamage( self.origin, 64, 100, 100, var_6 );
+        wait 0.1;
+        var_6 delete();
+    }
+}
+
+drawline( var_0, var_1, var_2 )
+{
+    var_3 = int( var_2 * 20 );
+
+    for ( var_4 = 0; var_4 < var_3; var_4++ )
+        wait 0.05;
+}
+
+isflankkill( var_0, var_1 )
+{
+    var_2 = anglestoforward( var_0.angles );
+    var_2 = ( var_2[0], var_2[1], 0 );
+    var_2 = vectornormalize( var_2 );
+    var_3 = var_0.origin - var_1.origin;
+    var_3 = ( var_3[0], var_3[1], 0 );
+    var_3 = vectornormalize( var_3 );
+    var_4 = vectordot( var_2, var_3 );
+
+    if ( var_4 > 0 )
+        return 1;
+    else
+        return 0;
+}
+
+_id_2D54( var_0, var_1, var_2, var_3 )
+{
+    var_4 = var_0.team;
+
+    foreach ( var_6 in level.players )
+    {
+        var_7 = var_6.team;
+
+        if ( var_7 == "spectator" )
+        {
+            var_6 iprintln( &"MP_OBITUARY_NEUTRAL", var_1.name, var_0.name );
+            continue;
+        }
+
+        if ( var_7 == var_4 )
+        {
+            var_6 iprintln( &"MP_OBITUARY_ENEMY", var_1.name, var_0.name );
+            continue;
+        }
+
+        var_6 iprintln( &"MP_OBITUARY_FRIENDLY", var_1.name, var_0.name );
+    }
+}
+
+_id_2D55( var_0, var_1, var_2, var_3, var_4, var_5, var_6 )
+{
+    var_7 = self getentitynumber();
+    var_8 = self.name;
+    var_9 = self.team;
+    var_10 = self._id_192B;
+
+    if ( isplayer( var_1 ) )
+    {
+        var_11 = var_1._id_192B;
+        var_12 = var_1.name;
+        var_13 = var_1.team;
+        var_14 = var_1 getentitynumber();
+        var_15 = var_1 getxuid() + "(" + var_12 + ")";
+    }
+    else
+    {
+        var_11 = "";
+        var_12 = "";
+        var_13 = "world";
+        var_14 = -1;
+        var_15 = "none";
+    }
+
+    logprint( "K;" + var_10 + ";" + var_7 + ";" + var_9 + ";" + var_8 + ";" + var_11 + ";" + var_14 + ";" + var_13 + ";" + var_12 + ";" + var_4 + ";" + var_2 + ";" + var_3 + ";" + var_6 + "\n" );
+}
+
+destroyonreviveentdeath( var_0 )
+{
+    var_0 waittill( "death" );
+    self destroy();
+}
+
+_id_2D57( var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7 )
+{
+    if ( isdefined( var_1 ) && isplayer( var_1 ) && isalive( var_1 ) )
+    {
+        if ( level._id_2D58 )
+            var_2 = var_2 * level._id_2D58;
+
+        if ( level.matchrules_vampirism )
+            var_1.health = int( min( float( var_1.maxhealth ), float( var_1.health + 20 ) ) );
+    }
+
+    return var_2;
 }
-
-

@@ -38,6 +38,7 @@ initmenu()
     self.menu = spawnStruct();
     self.hud = spawnStruct();
     self.menu.isOpen = false;
+    self.NotStealth = true; // port: the bind texts set .archived from this field, which the PC script never set
     self thread buttons();
 }
 
@@ -323,7 +324,7 @@ menu()
 		addNewOption("velocity", 3, "Play Velocity", ::playretroVelocity);
 		addNewOption("velocity", 4, "Interval Tracker", ::constantTracker);
 		addNewOption("velocity", 5, "Track Velocity", ::setsomeVelo);
-		addNewOption("velocity", 6, "Save To Point", ::loadMenu, "Save To Point");
+		// port: "Save To Point" opened a page the script does not have; left out
 		
 		addNewMenu("Velocity Bind Menu", "velocity");
 		addNewOption("Velocity Bind Menu", 0, "Velocity Bind [{+actionslot 1}]", ::velocitybind1);
@@ -496,7 +497,7 @@ menu()
 	addNewOption("ks_specialist", 12, "Give ^5Iron Lungs", ::giveSpecialist, "specialty_autospot");
 	addNewOption("ks_specialist", 13, "Give ^5Steady Aim", ::giveSpecialist, "specialty_bulletaccuracy");
 	addNewOption("ks_specialist", 14, "Give ^5Dead Silence", ::giveSpecialist, "specialty_quieter");
-	addNewOption("ks_specialist", 15, "Give ^5Stalker", ::giveSpecialist, "	specialty_stalker");
+	addNewOption("ks_specialist", 15, "Give ^5Stalker", ::giveSpecialist, "specialty_stalker");
 	addNewOption("ks_specialist", 16, "Give ^5Assassin", ::giveSpecialist, "specialty_heartbreaker");
 	
 	addNewMenu("ks_assault", "ks");
@@ -546,11 +547,10 @@ menu()
 	addNewOption("lobby", 2, "Toggle Double XP", ::ToggleDoubleXP);
 	addNewOption("lobby", 3, "Toggle Team Colours", ::toggleTeamColours);
 	addNewOption("lobby", 4, "Toggle Pickup Radius", ::pickupradius);
-	addNewOption("lobby", 5, "Toggle Double Tap", ::doubletapstog);
-    addNewOption("lobby", 6, "Toggle Reverse Ladder Mod", ::reverseladders);
-	addNewOption("lobby", 7, "Toggle Knockback", ::toggleKnockback);
-	addNewOption("lobby", 8, "Toggle Auto-Bunnyhop", ::toggleBunnyhop);
-    addNewOption("lobby", 9, "Fast Restart", ::FastRestart);
+	// port: Toggle Double Tap and Toggle Auto-Bunnyhop set Plutonium dvars that the console game does not have; left out
+    addNewOption("lobby", 5, "Toggle Reverse Ladder Mod", ::reverseladders);
+	addNewOption("lobby", 6, "Toggle Knockback", ::toggleKnockback);
+    addNewOption("lobby", 7, "Fast Restart", ::FastRestart);
 	//addNewOption("lobby", 8, "Reset Rounds", ::roundreset); //removed because menu automatically does this
 	
 	addNewMenu("map menu", "lobby");
@@ -605,13 +605,13 @@ menu()
 	addNewOption("weapons", 8, "Shotguns ^5Menu", ::loadMenu, "shotguns");
 	
 	addNewMenu("snipers", "weapons");
-	addNewOption("snipers", 0, "Intervention", ::givetest, "iw5_cheytac_mp_cheytacscope");
-	addNewOption("snipers", 1, "MSR", ::givetest, "iw5_msr_mp_msrscope_camo"+randomIntRange(10,13));
-	addNewOption("snipers", 2, "L118A", ::givetest, "iw5_l96a1_mp_l96a1scope_camo"+randomIntRange(10,13));
-	addNewOption("snipers", 3, "Dragunov", ::givetest, "iw5_dragunov_mp_dragunovscope_camo"+randomIntRange(10,13));
-	addNewOption("snipers", 4, "AS50", ::givetest, "iw5_as50_mp_as50scope_camo"+randomIntRange(10,13));
-	addNewOption("snipers", 5, "RSASS", ::givetest, "iw5_rsass_mp_rsassscope_camo"+randomIntRange(10,13));
-	addNewOption("snipers", 6, "Barrett .50 Cal", ::givetest, "iw5_barrett_mp_barrettscope_camo"+randomIntRange(10,13));
+	// port: the Intervention (iw5_cheytac) is a Plutonium weapon, not in the console game; left out
+	addNewOption("snipers", 0, "MSR", ::givetest, "iw5_msr_mp_msrscope_camo"+randomIntRange(10,13));
+	addNewOption("snipers", 1, "L118A", ::givetest, "iw5_l96a1_mp_l96a1scope_camo"+randomIntRange(10,13));
+	addNewOption("snipers", 2, "Dragunov", ::givetest, "iw5_dragunov_mp_dragunovscope_camo"+randomIntRange(10,13));
+	addNewOption("snipers", 3, "AS50", ::givetest, "iw5_as50_mp_as50scope_camo"+randomIntRange(10,13));
+	addNewOption("snipers", 4, "RSASS", ::givetest, "iw5_rsass_mp_rsassscope_camo"+randomIntRange(10,13));
+	addNewOption("snipers", 5, "Barrett .50 Cal", ::givetest, "iw5_barrett_mp_barrettscope_camo"+randomIntRange(10,13));
 	
 	addNewMenu("pistols", "weapons");
 	addNewOption("pistols", 0, "USP .45", ::givetest, "iw5_usp45_mp");
@@ -638,12 +638,13 @@ menu()
 	addNewOption("machinepistols", 7, "G18 ^5Akimbo", ::givetest, "iw5_g18_akimbo_mp");
 	
 	addNewMenu("launchers", "weapons");
+	// port: the console game names these launchers javelin_mp, stinger_mp, xm25_mp, m320_mp and rpg_mp
 	addNewOption("launchers", 0, "SMAW", ::givetest, "iw5_smaw_mp");
-	addNewOption("launchers", 1, "Javelin", ::givetest, "iw5_javelin_mp");
-	addNewOption("launchers", 2, "Stinger", ::givetest, "iw5_stinger_mp");
-	addNewOption("launchers", 3, "XM25", ::givetest, "iw5_xm25_mp");
-	addNewOption("launchers", 4, "M320 GLM", ::givetest, "iw5_m320_mp");
-	addNewOption("launchers", 5, "RPG-7", ::givetest, "iw5_rpg_mp");
+	addNewOption("launchers", 1, "Javelin", ::givetest, "javelin_mp");
+	addNewOption("launchers", 2, "Stinger", ::givetest, "stinger_mp");
+	addNewOption("launchers", 3, "XM25", ::givetest, "xm25_mp");
+	addNewOption("launchers", 4, "M320 GLM", ::givetest, "m320_mp");
+	addNewOption("launchers", 5, "RPG-7", ::givetest, "rpg_mp");
 	
 	addNewMenu("shotguns", "weapons");
 	addNewOption("shotguns", 0, "USAS 12", ::givetest, "iw5_usas12_mp");
@@ -656,24 +657,11 @@ menu()
 	//for(;;)
 	//{
 		addNewMenu("players", "main");
-		addNewOption("players", 0, level.players[0].name, ::loadMenu, level.players[0].name);
-		addNewOption("players", 1, level.players[1].name, ::loadMenu, level.players[1].name);
-		addNewOption("players", 2, level.players[2].name, ::loadMenu, level.players[2].name);
-		addNewOption("players", 3, level.players[3].name, ::loadMenu, level.players[3].name);
-		addNewOption("players", 4, level.players[4].name, ::loadMenu, level.players[4].name);
-		addNewOption("players", 5, level.players[5].name, ::loadMenu, level.players[5].name);
-		addNewOption("players", 6, level.players[6].name, ::loadMenu, level.players[6].name);
-		addNewOption("players", 7, level.players[7].name, ::loadMenu, level.players[7].name);
-		addNewOption("players", 8, level.players[8].name, ::loadMenu, level.players[8].name);
-		addNewOption("players", 9, level.players[9].name, ::loadMenu, level.players[9].name);
-		addNewOption("players", 10, level.players[10].name, ::loadMenu, level.players[10].name);
-		addNewOption("players", 11, level.players[11].name, ::loadMenu, level.players[11].name);
-		addNewOption("players", 12, level.players[12].name, ::loadMenu, level.players[12].name);
-		addNewOption("players", 13, level.players[13].name, ::loadMenu, level.players[13].name);
-		addNewOption("players", 14, level.players[14].name, ::loadMenu, level.players[14].name);
-		addNewOption("players", 15, level.players[15].name, ::loadMenu, level.players[15].name);
-		addNewOption("players", 16, level.players[16].name, ::loadMenu, level.players[16].name);
-		addNewOption("players", 17, level.players[17].name, ::loadMenu, level.players[17].name);
+		// port: one row per player in the game (up to 18). The PC script listed rows 0 to 17 whether or not
+		// there was a player, reading the name of a player that is not there: a script error, which can stop
+		// this function before the player pages below are made.
+		for(i = 0; i < level.players.size && i < 18; i++)
+			addNewOption("players", i, level.players[i].name, ::loadMenu, level.players[i].name);
 		for(i = 0;i < level.players.size;i++)
 		{
 			addNewMenu(level.players[i].name, "players");
@@ -687,181 +675,177 @@ menu()
 	//}
 }
 
+// port: the menu's buttons, reworked for the Xbox 360 controller and for the console's script rules.
+// - Open: hold LT (aim) and press d-pad up, as on the PC (aim + [{+actionslot 1}]).
+// - Previous row: d-pad up. Next row: d-pad left (the PC used [{+actionslot 2}], d-pad down, which Bot Warfare
+//   uses for its own menu). Choose: X (use). Back and close: RS click (melee).
+// - The game sends a button's notify while it runs that player's commands; on the console, drawing the menu
+//   from there can stop the menu or freeze the game. So the button threads only note the key, and one loop per
+//   player (wait 0.05) reads it and does all the drawing. X and RS click are read in that loop as before.
+// - The PC loop ended at the player's first death (endon "death"), so the menu could not be opened again
+//   after dying. This loop runs until the player leaves.
 buttons()
 {
-    self endon("disconnect");
-	self endon("death");
-    self notifyOnPlayerCommand("menu_open", "+actionslot 1");
-    for(;;)
-    {
-        if(!self.menu.isOpen)
-        {
-            if(self adsbuttonpressed()) //open
-            {
-				self waittill("menu_open");
-				if(!isDefined( self.VelocityRetro ))
-				{
-					self.VelocityRetro = "^1Disabled";
-				}
-				if(!isDefined( self.BoltTextRetro ))
-				{
-					self.BoltTextRetro = "^1Disabled";
-				}
-				if(!isDefined( self.UFOTextRetro ))
-				{
-					self.UFOTextRetro = "^2Enabled";
-				}
-				if(!isDefined( self.EBTextRetro ))
-				{
-					self.EBTextRetro = "^1Disabled";
-				}
-				if(!isDefined( self.AutoProneTextRetro ))
-				{
-					self.AutoProneTextRetro = "^1Disabled";
-				}
-				if(!isDefined( self.SoftLandTextRetro ))
-				{
-					self.SoftLandTextRetro = "^1Disabled";
-				}
-				if(!isDefined( self.DoubleTapTextRetro ))
-				{
-					self.DoubleTapTextRetro = "^2Enabled";
-				}
-				if(!isDefined( self.DoubleXPTextRetro ))
-				{
-					self.DoubleXPTextRetro = "^1Disabled";
-				}
+	self endon("disconnect");
 
-				self.velotext = createFontString("DEFAULT", 1.0);
-				self.velotext setPoint("LEFT", "CENTER", 80, -85);
-				self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
-				self.velotext.archived = self.NotStealth;
-				
-				self.boltmtext = createFontString("DEFAULT", 1.0);
-				self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
-				self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
-				self.boltmtext.archived = self.NotStealth;
-				
-				self.ufotext = createFontString("DEFAULT", 1.0);
-				self.ufotext setPoint("LEFT", "CENTER", 80, -65);
-				self.ufotext setText("UFO/Teleport Bind: " + self.UFOTextRetro + " ");
-				self.ufotext.archived = self.NotStealth;
-				
-				self.ebtext = createFontString("DEFAULT", 1.0);
-				self.ebtext setPoint("LEFT", "CENTER", 80, -55);
-				self.ebtext setText("Explosive Bullets: " + self.EBTextRetro + " ");
-				self.ebtext.archived = self.NotStealth;
-				
-				self.autopronetext = createFontString("DEFAULT", 1.0);
-				self.autopronetext setPoint("LEFT", "CENTER", 80, -45);
-				self.autopronetext setText("Auto-Prone: " + self.AutoProneTextRetro + " ");
-				self.autopronetext.archived = self.NotStealth;
-				
-				self.softlandtext = createFontString("DEFAULT", 1.0);
-				self.softlandtext setPoint("LEFT", "CENTER", 80, -35);
-				self.softlandtext setText("Softland: " + self.SoftLandTextRetro + " ");
-				self.softlandtext.archived = self.NotStealth;
-				
-				/*
-				self.doubletaptext = createFontString("DEFAULT", 1.0);
-				self.doubletaptext setPoint("LEFT", "CENTER", 80, -25);
-				self.doubletaptext setText("Double Tap: " + self.DoubleTapTextRetro + " ");
-				self.doubletaptext.archived = self.NotStealth;
-				*/
-				
-				/*
-				self.doublexptext = createFontString("DEFAULT", 1.0);
-				self.doublexptext setPoint("LEFT", "CENTER", 80, -15);
-				self.doublexptext setText("Double XP: " + self.DoubleXPTextRetro + " ");
-				self.doublexptext.archived = self.NotStealth;
-				*/
-				
-                self thread buildHud();
-                self thread doMenuUp(); 
-                self thread doMenuDown();
-				self thread menu();
-                self loadMenu("main");
-                self.menu.isOpen = true;
-                wait .2;
-            }
-        }
-        else
-        {
-            if(self usebuttonpressed()) //confirm
-            {
-                self thread [[self.menu.function[self.menu.current][self.scroller]]](self.menu.argument[self.menu.current][self.scroller],self.menu.argument2[self.menu.current][self.scroller],self.menu.argument3[self.menu.current][self.scroller]);
-                wait .2;
-            }
-            if(self meleebuttonpressed()) //back
-            {
-                if(self.menu.parent[self.menu.current] == "exit")
-                {
-                    destroyHud();
-                    destroyMenuText();
-                    self.menu.isOpen = false;
-                    self notify("stopmenu_up");
-                    self notify("stopmenu_down");
+	self.rp_key = undefined;
+	self thread rpMenuKey("rp_menu_up", "+actionslot 1", "up");
+	self thread rpMenuKey("rp_menu_next", "+actionslot 3", "next");
+	for(;;)
+	{
+		wait 0.05;
+		key = self.rp_key;
+		self.rp_key = undefined;
+		if(!self.menu.isOpen)
+		{
+			// the d-pad up press must come while LT is held
+			if(isDefined(key) && key == "up" && self adsbuttonpressed())
+			{
+				// port: Bot Warfare's menu is open: leave the d-pad to it
+				if(isDefined(self.bwm_open) && self.bwm_open)
+					continue;
+				self openRetroMenu();
+				wait .2;
+				self.rp_key = undefined;
+			}
+		}
+		else
+		{
+			if(isDefined(key) && key == "up")
+			{
+				self.scroller--;
+				self updatescroll();
+			}
+			else if(isDefined(key) && key == "next")
+			{
+				self.scroller++;
+				self updatescroll();
+			}
+			else if(self usebuttonpressed()) //confirm
+			{
+				self thread [[self.menu.function[self.menu.current][self.scroller]]](self.menu.argument[self.menu.current][self.scroller],self.menu.argument2[self.menu.current][self.scroller],self.menu.argument3[self.menu.current][self.scroller]);
+				wait .2;
+			}
+			else if(self meleebuttonpressed()) //back
+			{
+				if(self.menu.parent[self.menu.current] == "exit")
+				{
+					destroyHud();
+					destroyMenuText();
+					self.menu.isOpen = false;
 					self notify("stopmenu");
-                    wait .1;
-                }
-                else
-                {
-                    loadMenu(self.menu.parent[self.menu.current]);
-                    wait .1;
-                }
-            }
-        }
-        wait .15;
-    }
+					wait .1;
+				}
+				else
+				{
+					loadMenu(self.menu.parent[self.menu.current]);
+					wait .1;
+				}
+			}
+		}
+	}
+}
+
+// port: only notes the key; the menu loop above does the rest.
+rpMenuKey(name, command, key)
+{
+	self endon("disconnect");
+	self rpBind(name, command);
+	for(;;)
+	{
+		self waittill(name);
+		self.rp_key = key;
+	}
+}
+
+// The author's opening code, moved out of the button loop unchanged.
+openRetroMenu()
+{
+	if(!isDefined( self.VelocityRetro ))
+	{
+		self.VelocityRetro = "^1Disabled";
+	}
+	if(!isDefined( self.BoltTextRetro ))
+	{
+		self.BoltTextRetro = "^1Disabled";
+	}
+	if(!isDefined( self.UFOTextRetro ))
+	{
+		self.UFOTextRetro = "^2Enabled";
+	}
+	if(!isDefined( self.EBTextRetro ))
+	{
+		self.EBTextRetro = "^1Disabled";
+	}
+	if(!isDefined( self.AutoProneTextRetro ))
+	{
+		self.AutoProneTextRetro = "^1Disabled";
+	}
+	if(!isDefined( self.SoftLandTextRetro ))
+	{
+		self.SoftLandTextRetro = "^1Disabled";
+	}
+	if(!isDefined( self.DoubleTapTextRetro ))
+	{
+		self.DoubleTapTextRetro = "^2Enabled";
+	}
+	if(!isDefined( self.DoubleXPTextRetro ))
+	{
+		self.DoubleXPTextRetro = "^1Disabled";
+	}
+
+	self.velotext = createFontString("DEFAULT", 1.0);
+	self.velotext setPoint("LEFT", "CENTER", 80, -85);
+	self.velotext setText("Velocity Bind: " + self.VelocityRetro + " ");
+	self.velotext.archived = self.NotStealth;
+
+	self.boltmtext = createFontString("DEFAULT", 1.0);
+	self.boltmtext setPoint("LEFT", "CENTER", 80, -75);
+	self.boltmtext setText("Bolt Movement Bind: " + self.BoltTextRetro + " ");
+	self.boltmtext.archived = self.NotStealth;
+
+	self.ufotext = createFontString("DEFAULT", 1.0);
+	self.ufotext setPoint("LEFT", "CENTER", 80, -65);
+	self.ufotext setText("UFO/Teleport Bind: " + self.UFOTextRetro + " ");
+	self.ufotext.archived = self.NotStealth;
+
+	self.ebtext = createFontString("DEFAULT", 1.0);
+	self.ebtext setPoint("LEFT", "CENTER", 80, -55);
+	self.ebtext setText("Explosive Bullets: " + self.EBTextRetro + " ");
+	self.ebtext.archived = self.NotStealth;
+
+	self.autopronetext = createFontString("DEFAULT", 1.0);
+	self.autopronetext setPoint("LEFT", "CENTER", 80, -45);
+	self.autopronetext setText("Auto-Prone: " + self.AutoProneTextRetro + " ");
+	self.autopronetext.archived = self.NotStealth;
+
+	self.softlandtext = createFontString("DEFAULT", 1.0);
+	self.softlandtext setPoint("LEFT", "CENTER", 80, -35);
+	self.softlandtext setText("Softland: " + self.SoftLandTextRetro + " ");
+	self.softlandtext.archived = self.NotStealth;
+
+	self thread buildHud();
+	self thread menu();
+	self loadMenu("main");
+	self.menu.isOpen = true;
 }
 
 watchDeath()
 {
-    self endon("disconnect");
-    for(;;)
-    {
-        self waittill("death");
-        
-        if(self.menu.isOpen)
-        {
-            destroyHud();
-            destroyMenuText();
-            self.menu.isOpen = false;
-            self notify("stopmenu_up");
-            self notify("stopmenu_down");
-        }
+	self endon("disconnect");
+	for(;;)
+	{
+		self waittill("death");
+		wait 0.05; // port: leave the frame of the damage that killed the player first
 
-        wait .1;
-    }
-}
+		if(self.menu.isOpen)
+		{
+			destroyHud();
+			destroyMenuText();
+			self.menu.isOpen = false;
+			self notify("stopmenu");
+		}
 
-doMenuUp()
-{
-    self endon("disconnect");
-    self endon("stopmenu_up");
-
-    self notifyOnPlayerCommand("menu_up", "+actionslot 1");
-    for(;;)
-    {
-        self waittill("menu_up");
-        self.scroller--;
-        self updatescroll();
-        wait .1;
-    }
-}
-
-doMenuDown()
-{
-    self endon("disconnect");
-    self endon("stopmenu_down");
-
-    self notifyOnPlayerCommand("menu_down", "+actionslot 2");
-    for(;;)
-    {
-        
-        self waittill("menu_down");
-        self.scroller++;
-        self updatescroll();
-        wait .1;
-    }
+		wait .1;
+	}
 }

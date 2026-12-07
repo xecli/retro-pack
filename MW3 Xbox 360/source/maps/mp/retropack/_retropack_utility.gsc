@@ -97,7 +97,7 @@ createBarElem(align, relative, x, y, width, height, color, alpha, sort, shader)
 {
     barElemBG = newClientHudElem( self );
     barElemBG.elemType = "bar";
-    if ( !level.splitScreen )
+    if ( !level._id_26CC )
     {
         barElemBG.x = -2;
         barElemBG.y = -2;
@@ -108,11 +108,11 @@ createBarElem(align, relative, x, y, width, height, color, alpha, sort, shader)
     barElemBG.relative = relative;
     barElemBG.xOffset = 0;
     barElemBG.yOffset = 0;
-    barElemBG.children = [];
+    barElemBG._id_0592 = [];
     barElemBG.color = color;
     barElemBG.alpha = alpha;
     barElemBG setShader( shader, width , height );
-    barElemBG.hidden = false;
+    barElemBG._id_162B = false;
     barElemBG.sort = sort;
     barElemBG setPoint(align, relative, x, y);
     return barElemBG;
@@ -123,7 +123,7 @@ abortForfeit()
     self endon("disconnect");
     for(;;)
     {
-        if(isDefined(level.forfeitInProgress) && level.forfeitInProgress == true)
+        if(isDefined(level._id_2EE5) && level._id_2EE5 == true)
             level notify("abort_forfeit");
 
         wait .1;
@@ -151,7 +151,7 @@ toYou(player)
 	player setOrigin(self.origin);
 	if(player.pers["team"] == self.pers["team"])
 	{
-		if (isSubStr( player.guid, "bot" ))
+		if (isRetroBot( player ))
 		{
 			player.pers["friendlybotorigin"] = player.origin;
 			player.pers["friendlybotangles"] = player.angles;
@@ -160,7 +160,7 @@ toYou(player)
 	}
 	else if(player.pers["team"] != self.pers["team"])
 	{
-		if (isSubStr( player.guid, "bot" ))
+		if (isRetroBot( player ))
 		{
 			player.pers["enemybotorigin"] = player.origin;
 			player.pers["enemybotangles"] = player.angles;
@@ -179,7 +179,7 @@ toCross(player)
 	player setOrigin(Location);
 	if(player.pers["team"] == self.pers["team"])
 	{
-		if (isSubStr( player.guid, "bot" ))
+		if (isRetroBot( player ))
 		{
 			player.pers["friendlybotorigin"] = player.origin;
 			player.pers["friendlybotangles"] = player.angles;
@@ -188,7 +188,7 @@ toCross(player)
 	}
 	else if(player.pers["team"] != self.pers["team"])
 	{
-		if (isSubStr( player.guid, "bot" ))
+		if (isRetroBot( player ))
 		{
 			player.pers["enemybotorigin"] = player.origin;
 			player.pers["enemybotangles"] = player.angles;
@@ -209,7 +209,7 @@ toKill(p)
 {
 	p suicide();
 	self iPrintln("^7" + p.name + " ^1Killed");
-	p iprintln("^1" + self + " has killed you");
+	p iprintln("^1" + self.name + " has killed you"); // port: was self (the player, not the name)
 }
 
 toKick(p)
@@ -220,7 +220,7 @@ toKick(p)
 
 toStance(p)
 {
-	if (isSubStr( p.guid, "bot"))
+	if (isRetroBot( p ))
 	{
 		p freezeControls(true);
 	}
@@ -241,4 +241,49 @@ toStance(p)
     }
 	self iprintln(p + "'s stance has changed to: ^2" + p.Stance);
 	p iprintln("^1" + self + " has changed your stance");
+}
+
+// port: bots on the console have no "bot" in their player id, which the PC script checked. Retro Pack's own bots
+// and Bot Warfare's carry a mark in pers[] instead.
+isRetroBot( p )
+{
+	if ( !isDefined( p ) || !isDefined( p.pers ) )
+		return false;
+	return ( isDefined( p.pers["isBot"] ) && p.pers["isBot"] ) || ( isDefined( p.pers["isBotWarfare"] ) && p.pers["isBotWarfare"] ) || ( isDefined( p.pers["isBotDumb"] ) && p.pers["isBotDumb"] );
+}
+
+// port: notifyOnPlayerCommand once per notify and command for each player. The PC script called it again on every
+// press inside its bind loops; this keeps a single registration.
+rpBind( name, command )
+{
+	if ( !isDefined( self.rp_binds ) )
+		self.rp_binds = [];
+	key = name + "|" + command;
+	if ( isDefined( self.rp_binds[key] ) )
+		return;
+	self.rp_binds[key] = true;
+	self notifyOnPlayerCommand( name, command );
+}
+
+// port: cmdexec of CodXe IW5 is script function 0x9C; gsc-tool has no name for it.
+cmdexec( command )
+{
+	return _func_09C( command );
+}
+
+// port: the CFG binds run console commands with cmdexec. On the console those commands act on the host's own
+// controls, so only the host can use them, and an empty script slot does nothing.
+rpCfgExec( script )
+{
+	if ( !self ishost() )
+	{
+		self iPrintln("^1CFG scripts work only for the host");
+		return;
+	}
+	if ( !isDefined( script ) || script == "" )
+	{
+		self iPrintln("^1This CFG script slot is empty");
+		return;
+	}
+	cmdexec( script );
 }
