@@ -42,10 +42,10 @@ Use it in Private Match or System Link only, never in public Xbox Live matches.
 
 ## Install
 
-There is no separate download file. To get the mod, open this repository on GitHub, pick the `xbox` branch, choose
-Code > Download ZIP and unzip it on your PC. The mod is in the `MW3 Xbox 360/_codxe` folder of the zip.
+Download `retro-pack-xbox-v1.0.1.zip` from the [Releases page](https://github.com/xecli/retro-pack/releases) and
+unzip it on your PC.
 
-1. Copy `MW3 Xbox 360/_codxe/games/iw5/mods/retropack` to `Hdd:\Games\Modern Warfare 3\_codxe\games\iw5\mods\` on
+1. Copy `_codxe/games/iw5/mods/retropack` from the zip to `Hdd:\Games\Modern Warfare 3\_codxe\games\iw5\mods\` on
    the console.
 2. Add `retropack` to `"base_mods"` in `_codxe\games\iw5\codxe.json`. With the Starter Pack fonts and Bot Warfare SE
    the file reads:
