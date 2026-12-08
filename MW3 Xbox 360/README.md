@@ -9,9 +9,9 @@ port is all in this folder.
 - Menu and all its features: rtros ([justinabellera](https://github.com/justinabellera))
 - Xbox 360 port: XeCLI
 
-Version 1.0.1 of the port. Every menu option was run on a console in a Private Match with Bot Warfare SE, and the
-menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too. Parts not tried on a
-console are listed under "Untested and known limits".
+Version 1.0.1 of the port. Every menu page was opened on a console in a Private Match with Bot Warfare SE, and the
+menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too. The options listed under
+"Untested and known limits" are not checked in detail yet.
 
 ## What you need
 
@@ -147,9 +147,10 @@ PC ran them on the player's own game). A line that is empty does nothing. Untest
 
 Plutonium-only things, replaced or left out:
 
-- Dvars the console game does not have, left out: `sv_enableBounces` (Easy Bounces on spawn), `sv_enabledoubletaps`,
-  `jump_autoBunnyHop`, `jump_disableFallDamage` and `con_gameMsgWindow0MsgTime`. CodXe IW5 v1.0.0 adds
-  `sv_enableBounces` for its CodJumper mode, but this port does not set it yet. Soft Lands now uses
+- Dvars the console game does not have, left out: `sv_enabledoubletaps`, `jump_autoBunnyHop`,
+  `jump_disableFallDamage` and `con_gameMsgWindow0MsgTime`. Easy Bounces on spawn (`sv_enableBounces`) is left out
+  too: the dvar is from Plutonium, and although CodXe IW5 v1.0.0 adds it for its CodJumper mode, this port does not
+  set it yet. Soft Lands now uses
   `bg_fallDamageMinHeight` and `bg_fallDamageMaxHeight` and puts back the values it found. The commented-out "Azza"
   code at the end of the init script, which switched the online and ranked match dvars, is not carried over.
 - `cmdexec` (the PC's console command call) is CodXe's command call; it is used only by the CFG binds.
@@ -228,12 +229,12 @@ file from the TU24 script.
   enough. Fix: LT and RT also move the menu up and down while it is open (as in Bot Warfare's menu), with the weapon
   put away so they do not aim or fire. While the menu is open, the d-pad down note Bot Warfare's button thread leaves
   is taken away before Bot Warfare reads it. Bot Warfare SE has no setting another mod can use to keep its menu
-  shut; the mod also sets `bwm_blocked` on the player while its menu is open, for a Bot Warfare version that checks
-  it.
+  shut. The mod also sets `bwm_blocked` on the player while its menu is open, but no current Bot Warfare version
+  reads it.
 
 ## Untested and known limits
 
-Every menu option of 1.0.0 worked on a console. Not yet checked there in detail:
+Every menu page was opened on a console. The options below are not checked there in detail yet:
 
 - The menu's text: every new line of text the menu draws uses one of the game's text slots for the rest of the
   match, and the game stops with an error when they run out. The author's menu has a few hundred rows; opening every

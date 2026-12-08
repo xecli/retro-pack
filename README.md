@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="MW3%20Xbox%20360/"><b>Download</b></a> ·
+  <a href="#install"><b>Download</b></a> ·
   <a href="MW3%20Xbox%20360/README.md"><b>Full guide</b></a> ·
   <a href="#get-help"><b>Get help</b></a> ·
   <a href="#credits"><b>Credits</b></a>
@@ -29,7 +29,9 @@ locations, bots you can place and freeze, afterhit weapons, killstreaks and lobb
 Plutonium on the PC. This fork adds a version that runs on a real Xbox 360, in its own folder,
 [`MW3 Xbox 360`](MW3%20Xbox%20360/). The author's folders are left exactly as they are.
 
-Every menu option was tried on a console in a Private Match with Bot Warfare SE.
+Every menu page was opened on a console in a Private Match with Bot Warfare SE. The options listed under
+"Untested and known limits" in the [full guide](MW3%20Xbox%20360/README.md#untested-and-known-limits) are not checked
+in detail yet.
 
 ## What you need
 
@@ -41,6 +43,9 @@ Every menu option was tried on a console in a Private Match with Bot Warfare SE.
 Use it in Private Match or System Link only, never in public Xbox Live matches.
 
 ## Install
+
+There is no separate download file. To get the mod, open this repository on GitHub, pick the `xbox` branch, choose
+Code > Download ZIP and unzip it on your PC. The mod is in the `MW3 Xbox 360/_codxe` folder of the zip.
 
 1. Copy `MW3 Xbox 360/_codxe/games/iw5/mods/retropack` to `Hdd:\Games\Modern Warfare 3\_codxe\games\iw5\mods\` on
    the console.
@@ -73,10 +78,18 @@ The full list of pages, binds, changes from the PC version and known limits is i
 
 ## Get help
 
-- Ask in the [Discord](https://discord.gg/7fyndzCjkk). Include `_codxe\games\iw5\codxe.log` from the console.
+- Ask in #help on the [Discord](https://discord.gg/7fyndzCjkk).
 - Problems with the console port: open an issue on
   [xecli/retro-pack](https://github.com/xecli/retro-pack/issues). Problems with the PC versions belong to the
   [original repository](https://github.com/justinabellera/retro-pack).
+
+Attach to a report: `codxe.log` and `codxe.prev.log` from `_codxe\games\iw5\`, your `codxe.json`, the map and mode,
+the menu page and option you used, and what you did.
+
+## Support
+
+If you'd like to support development, you can do so on Patreon: https://www.patreon.com/c/XeCLI. News is posted on
+X as [@saveeditors](https://x.com/saveeditors) and on the [Discord](https://discord.gg/7fyndzCjkk).
 
 ## Credits
 
@@ -87,8 +100,19 @@ The full list of pages, binds, changes from the PC version and known limits is i
   Michael Oliver, which loads the mod on the console.
 - Scripts compiled with [gsc-tool](https://github.com/xensik/gsc-tool) by xensik.
 
+## Related projects
+
+- [CodXe IW5](https://github.com/xecli/codxe/tree/iw5): the plugin that loads the mod. Install it first.
+- [Bot Warfare SE](https://github.com/xecli/iw5-bot-warfare-xenon/tree/xenonse): bots that move and fight, with a
+  host menu made for a TV and a controller.
+- [IW5 Xbox Script Collection](https://github.com/xecli/IW5-Xbox-Script-Collection/tree/xbox-ports): game modes and
+  gameplay scripts, ported from Resxt's Plutonium scripts.
+- [Starter Pack](https://github.com/xecli/iw5-xbox-starter-pack): menu theme, fonts and example mods with source.
+- [OpenAssetTools IW5 Xbox 360](https://github.com/xecli/OpenAssetTools/tree/iw5-xenon): the PC tools that build
+  fastfiles and assets.
+
 ## Licence
 
-The original repository has no licence file. This fork keeps the author's work unchanged in its own folders and
-credits the author; the console port in `MW3 Xbox 360` is shared on the same terms. If you reuse it, credit rtros
-for Retro Pack.
+The original repository has no licence file, so no licence terms are given for Retro Pack. This fork keeps the
+author's work unchanged in its own folders, and all credit for the menu and its features goes to rtros
+([justinabellera](https://github.com/justinabellera)). If you reuse any of it, credit rtros for Retro Pack.

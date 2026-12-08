@@ -4,9 +4,10 @@ The MW3 trickshot mod menu by rtros (justinabellera):
 https://github.com/justinabellera/retro-pack
 Xbox 360 port: XeCLI.
 
-Version 1.0.1. Every menu option was run on a console, and the menu size,
+Version 1.0.1. Every menu page was opened on a console, and the menu size,
 LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there
-too. The full README lists what is untested.
+too. The options listed under "Untested and known limits" in the full README
+are not checked in detail yet.
 Private Match and System Link only. Never use it in Xbox Live public matches.
 
 Install
