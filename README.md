@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/7fyndzCjkk"><img src="docs/images/button-discord.svg" width="250" height="40" alt="Join us on Discord"></a>
+  <a href="https://discord.gg/ANHJMytHd7"><img src="docs/images/button-discord.svg" width="250" height="40" alt="Join us on Discord"></a>
   <a href="https://www.patreon.com/c/XeCLI"><img src="docs/images/button-patreon.svg" width="250" height="40" alt="Support us on Patreon"></a>
   <a href="https://x.com/saveeditors"><img src="docs/images/button-x.svg" width="250" height="40" alt="Follow us on X: @saveeditors"></a>
 </p>
@@ -76,7 +76,7 @@ The full list of pages, binds, changes from the PC version and known limits is i
 
 ## Get help
 
-- Ask in #help on the [Discord](https://discord.gg/7fyndzCjkk).
+- Ask in #help on the [Discord](https://discord.gg/ANHJMytHd7).
 - Problems with the console port: open an issue on
   [xecli/retro-pack](https://github.com/xecli/retro-pack/issues). Problems with the PC versions belong to the
   [original repository](https://github.com/justinabellera/retro-pack).
@@ -87,7 +87,7 @@ the menu page and option you used, and what you did.
 ## Support
 
 If you'd like to support development, you can do so on Patreon: https://www.patreon.com/c/XeCLI. News is posted on
-X as [@saveeditors](https://x.com/saveeditors) and on the [Discord](https://discord.gg/7fyndzCjkk).
+X as [@saveeditors](https://x.com/saveeditors) and on the [Discord](https://discord.gg/ANHJMytHd7).
 
 ## Credits
 
