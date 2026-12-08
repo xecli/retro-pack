@@ -29,9 +29,7 @@ locations, bots you can place and freeze, afterhit weapons, killstreaks and lobb
 Plutonium on the PC. This fork adds a version that runs on a real Xbox 360, in its own folder,
 [`MW3 Xbox 360`](MW3%20Xbox%20360/). The author's folders are left exactly as they are.
 
-Every menu page was opened on a console in a Private Match with Bot Warfare SE. The options listed under
-"Untested and known limits" in the [full guide](MW3%20Xbox%20360/README.md#untested-and-known-limits) are not checked
-in detail yet.
+Every menu option was tried on a console in a Private Match with Bot Warfare SE.
 
 ## What you need
 

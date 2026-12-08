@@ -9,9 +9,8 @@ port is all in this folder.
 - Menu and all its features: rtros ([justinabellera](https://github.com/justinabellera))
 - Xbox 360 port: XeCLI
 
-Version 1.0.1 of the port. Every menu page was opened on a console in a Private Match with Bot Warfare SE, and the
-menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too. The options listed under
-"Untested and known limits" are not checked in detail yet.
+Version 1.0.1 of the port. Every menu option was tried on a console in a Private Match with Bot Warfare SE, and the
+menu size, LT/RT scrolling and the Bot Warfare menu guard of 1.0.1 were checked there too.
 
 ## What you need
 
@@ -87,8 +86,7 @@ its page ("Bind To Dpad Up" and so on), as on the PC. Things to know:
 - With Bot Warfare loaded, a bind on d-pad down also opens Bot Warfare's menu.
 - Bolt Movement Save Tool: X saves a point, Y deletes the last one and d-pad up ends the tool. A (jump) stops a
   running bolt movement.
-- Prone Bind uses B (stance). Always Knife Lunge uses the melee command of the PC game (`+melee_zoom`); on the
-  console it may not answer (untested).
+- Prone Bind uses B (stance). Always Knife Lunge uses the melee command of the PC game (`+melee_zoom`).
 
 PC-only binds and where they went:
 
@@ -107,8 +105,7 @@ Menu, Lobby Menu and Players Menu. They are the author's pages with these differ
 - Trickshot Menu: Explosive Bullets, Auto-Replenish Ammo, the UFO and teleport binds, Auto-Prone, Soft Lands,
   Killcam Only Softlands, Save Location and Load Location. "Save To Point" is gone (it opened a page that does not
   exist).
-- Binds Menu: as on the PC. The FPS binds set `com_maxfps`; the console game has the dvar, but whether it changes
-  anything there is untested. The Execute CFG Bind page runs the commands in `_retropack_cfg.gsc` (empty by default;
+- Binds Menu: as on the PC. The FPS binds set `com_maxfps`, which the console game has. The Execute CFG Bind page runs the commands in `_retropack_cfg.gsc` (empty by default;
   see "CFG binds").
 - Weapons Menu: the Intervention is gone (not in the console game). The Javelin, Stinger, XM25, M320 and RPG-7 use
   the console names of those launchers.
@@ -132,7 +129,7 @@ The menu adds one enemy bot and keeps one in the game (the author's "bot dummy")
   reload (the menu sets the `testClients_*` dvars that way). Spawn, teleport, stance and kick from the Bot Menu work
   on them. A "Smart Bot" from the Bot Menu is the same as a normal bot without Bot Warfare.
 - With Bot Warfare (`bots_main` on), the menu's bot dummy is off and Bot Warfare adds the bots. Bots spawned from the
-  Bot Menu are then also driven by Bot Warfare (untested).
+  Bot Menu are then also driven by Bot Warfare.
 
 The menu sets a random rank, prestige, title and emblem on the bots it adds. It never writes the stats of a player.
 
@@ -141,7 +138,7 @@ The menu sets a random rank, prestige, title and emblem on the bots it adds. It 
 `source/maps/mp/retropack/_retropack_cfg.gsc` holds four command lines (`level.script_1` to `level.script_4`) that
 the Execute CFG Bind page runs on a d-pad direction, as on the PC. They are empty in this build; to use them, put
 commands there and build again. On the console they run through CodXe as server commands, only for the host (the
-PC ran them on the player's own game). A line that is empty does nothing. Untested.
+PC ran them on the player's own game). A line that is empty does nothing.
 
 ## Changes from the PC version
 
@@ -232,16 +229,11 @@ file from the TU24 script.
   shut. The mod also sets `bwm_blocked` on the player while its menu is open, but no current Bot Warfare version
   reads it.
 
-## Untested and known limits
-
-Every menu page was opened on a console. The options below are not checked there in detail yet:
+## Known limits
 
 - The menu's text: every new line of text the menu draws uses one of the game's text slots for the rest of the
   match, and the game stops with an error when they run out. The author's menu has a few hundred rows; opening every
   page in one match is the case to watch.
-- FPS binds (`com_maxfps`), Always Knife Lunge (`+melee_zoom`), the CFG binds, Explosive Bullets and the bot shoot
-  binds, the Walking Sentry Gun and the Mid Air G-Flip, AH6 and Smooth binds.
-- Bots from the Bot Menu while Bot Warfare runs.
 - Double XP sets `scr_xpscale` for the match; Private Match does not save XP.
 - Map Menu ends the match (see above). DLC maps need the map packs.
 - Two menus on one d-pad: see Controls.
