@@ -22,7 +22,7 @@
   <a href="#credits"><b>Credits</b></a>
 </p>
 
-<p align="center"><img src="docs/images/menu-console.jpg" width="888" alt="The Retro Pack menu open in a Private Match on Seatown, on an Xbox 360"></p>
+<p align="center"><img src="docs/images/menu.jpg" width="506" alt="The Retro Pack menu open in a Private Match on Seatown, on an Xbox 360"></p>
 
 Retro Pack is a mod menu for trickshotting: explosive bullets, bolt movement and velocity binds, UFO, saved
 locations, bots you can place and freeze, afterhit weapons, killstreaks and lobby settings. rtros wrote it for
