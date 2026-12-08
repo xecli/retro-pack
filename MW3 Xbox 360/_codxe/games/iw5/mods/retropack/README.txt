@@ -1,6 +1,6 @@
 Retro Pack for Modern Warfare 3 on Xbox 360 (CodXe IW5, title update 24)
 
-The MW3 trickshot mod menu by @rtros (justinabellera):
+The MW3 trickshot mod menu by rtros (justinabellera):
 https://github.com/justinabellera/retro-pack
 Xbox 360 port: XeCLI.
 

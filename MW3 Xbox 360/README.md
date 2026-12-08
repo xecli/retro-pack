@@ -1,12 +1,12 @@
 # Retro Pack for Modern Warfare 3 on Xbox 360
 
-The MW3 version of Retro Pack, the trickshot mod menu by _@rtros_ (justinabellera), ported to CodXe IW5 on the
+The MW3 version of Retro Pack, the trickshot mod menu by rtros ([justinabellera](https://github.com/justinabellera)), ported to CodXe IW5 on the
 Xbox 360 (Modern Warfare 3, title update 24). It is the menu from the "(Outdated) MW3" folder of this repository,
 written for Plutonium IW5 on the PC, with the changes the console needs. The author's folders are not changed; the
 port is all in this folder.
 
 - Original: https://github.com/justinabellera/retro-pack (the "(Outdated) MW3" folder, menu version 1.0.2)
-- Menu and all its features: _@rtros_ (justinabellera)
+- Menu and all its features: rtros ([justinabellera](https://github.com/justinabellera))
 - Xbox 360 port: XeCLI
 
 Version 1.0.1 of the port. Every menu option was run on a console in a Private Match with Bot Warfare SE, and the

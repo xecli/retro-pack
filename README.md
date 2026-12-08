@@ -1,7 +1,6 @@
 <p align="center">
-  <a href="#install"><img src="https://img.shields.io/badge/version-1.0.1-blue" alt="Version 1.0.1"></a>
-  <a href="#what-you-need"><img src="https://img.shields.io/badge/platform-Xbox%20360%20%7C%20MW3%20TU24-107C10" alt="Platform: Xbox 360, MW3 TU24"></a>
-  <a href="https://github.com/justinabellera/retro-pack"><img src="https://img.shields.io/badge/original-justinabellera%2Fretro--pack-555" alt="Original: justinabellera/retro-pack"></a>
+  <a href="#install"><img src="docs/images/badge-version.svg" alt="Version 1.0.1"></a>
+  <a href="#what-you-need"><img src="docs/images/badge-platform.svg" alt="Platform: Xbox 360, MW3 TU24"></a>
 </p>
 
 <p align="center">
@@ -13,7 +12,7 @@
 <h1 align="center">Retro Pack for MW3 Xbox 360</h1>
 
 <p align="center">
-  The Retro Pack trickshot menu by @rtros, ported to Modern Warfare 3 on the Xbox 360 with CodXe IW5.
+  The <a href="https://github.com/justinabellera/retro-pack">Retro Pack</a> trickshot menu by rtros, ported to Modern Warfare 3 on the Xbox 360 with CodXe IW5.
 </p>
 
 <p align="center">
@@ -26,7 +25,7 @@
 <p align="center"><img src="docs/images/menu-console.jpg" width="888" alt="The Retro Pack menu open in a Private Match on Seatown, on an Xbox 360"></p>
 
 Retro Pack is a mod menu for trickshotting: explosive bullets, bolt movement and velocity binds, UFO, saved
-locations, bots you can place and freeze, afterhit weapons, killstreaks and lobby settings. @rtros wrote it for
+locations, bots you can place and freeze, afterhit weapons, killstreaks and lobby settings. rtros wrote it for
 Plutonium on the PC. This fork adds a version that runs on a real Xbox 360, in its own folder,
 [`MW3 Xbox 360`](MW3%20Xbox%20360/). The author's folders are left exactly as they are.
 
@@ -81,7 +80,7 @@ The full list of pages, binds, changes from the PC version and known limits is i
 
 ## Credits
 
-- Retro Pack and every feature in its menu: @rtros ([justinabellera](https://github.com/justinabellera)). The
+- Retro Pack and every feature in its menu: rtros ([justinabellera](https://github.com/justinabellera)). Their
   original README is kept as [README.upstream.md](README.upstream.md).
 - Xbox 360 port: XeCLI.
 - [CodXe IW5](https://github.com/xecli/codxe/tree/iw5), a fork of [CoD Xe](https://github.com/michaeloliverx/codxe) by
@@ -91,5 +90,5 @@ The full list of pages, binds, changes from the PC version and known limits is i
 ## Licence
 
 The original repository has no licence file. This fork keeps the author's work unchanged in its own folders and
-credits the author; the console port in `MW3 Xbox 360` is shared on the same terms. If you reuse it, credit @rtros
+credits the author; the console port in `MW3 Xbox 360` is shared on the same terms. If you reuse it, credit rtros
 for Retro Pack.
